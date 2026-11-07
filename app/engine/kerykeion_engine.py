@@ -38,15 +38,26 @@ class KerykeionEngine:
     def __init__(self):
         # 🔥 Жестко указываем путь к системной папке с эфемеридами,
         # чтобы переопределить дефолтные настройки Kerykeion
+        import shutil, os, kerykeion
+        kery_sweph = os.path.join(os.path.dirname(kerykeion.__file__), 'sweph', 'seorbel.txt')
+        if os.path.exists('/app/data/swisseph/seorbel.txt'):
+            for dst in ('/usr/share/swisseph/seorbel.txt', kery_sweph):
+                try:
+                    if not os.path.exists(dst):
+                        shutil.copy('/app/data/swisseph/seorbel.txt', dst)
+                except Exception:
+                    pass
         swe.set_ephe_path('/usr/share/swisseph')
     def build_subject(self, inp: BirthInput):
         y, m, d = parse_ymd(inp.date)
         hh, mm = parse_hm(inp.time)
-        return AstrologicalSubjectFactory.from_birth_data(
+        subj = AstrologicalSubjectFactory.from_birth_data(
             name=inp.name, year=y, month=m, day=d, hour=hh, minute=mm,
             lng=float(inp.lon), lat=float(inp.lat),
             tz_str=tz_to_pytz(str(inp.tz)), houses_system_identifier=inp.house_system, online=False,
         )
+        swe.set_ephe_path('/usr/share/swisseph')
+        return subj
     
     def _get_swisseph_speed(self, jd: float, p_name: str) -> float:
         pid = SWISSEPH_OBJECTS.get(p_name)
@@ -54,7 +65,10 @@ class KerykeionEngine:
         try:
             res = swe.calc_ut(jd, pid, 2 | 256) 
             return res[0][3]
-        except: return 0.0
+        except:
+            if p_name in ("Selena", "White_Moon"):
+                return 5143.5418158 / 36525.0
+            return 0.0
 
     def _extract_planet(self, subject, attr_name: str, display_name: str) -> Optional[Dict[str, Any]]:
         attr_lower = attr_name.lower()
@@ -94,9 +108,18 @@ class KerykeionEngine:
         # === 100% ЖЕЛЕЗОБЕТОННЫЙ ФОЛЛБЕК НА SWISSEPH ===
         if display_name in SWISSEPH_OBJECTS:
             pid = SWISSEPH_OBJECTS[display_name]
-            res = swe.calc_ut(subject.julian_day, pid, swe.FLG_SWIEPH | swe.FLG_SPEED)
-            lon = res[0][0]
-            speed = res[0][3]
+            try:
+                res = swe.calc_ut(subject.julian_day, pid, swe.FLG_SWIEPH | swe.FLG_SPEED)
+                lon = res[0][0]
+                speed = res[0][3]
+            except Exception:
+                if display_name in ("Selena", "White_Moon"):
+                    # Точная аналитическая формула Селены (Белой Луны) J2000
+                    T = (subject.julian_day - 2451545.0) / 36525.0
+                    lon = (242.2205555 + 5143.5418158 * T) % 360
+                    speed = 5143.5418158 / 36525.0
+                else:
+                    raise
             
             sign_id = int(lon // 30)
             
@@ -616,7 +639,7 @@ class KerykeionEngine:
             "daily": ["Moon"],
             "short_term": ["Sun", "Mercury", "Venus", "Mars"],
             "long_term": ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
-            "points": ["True_North_Lunar_Node", "Mean_North_Lunar_Node", "True_South_Lunar_Node", "Mean_South_Lunar_Node", "Lilith", "Mean_Lilith", "Chiron", "Ceres", "Pallas", "Juno", "Vesta", "Vertex", "Fortune"]
+            "points": ["True_North_Lunar_Node", "Mean_North_Lunar_Node", "True_South_Lunar_Node", "Mean_South_Lunar_Node", "Lilith", "Mean_Lilith", "Selena", "Chiron", "Ceres", "Pallas", "Juno", "Vesta", "Vertex", "Fortune"]
         }
 
         transits_categorized = {"daily": [], "short_term": [], "long_term": [], "points": []}
@@ -688,7 +711,7 @@ class KerykeionEngine:
         # Медленные планеты и фиктивные точки, задающие фон месяца
         macro_planets = [
             "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", 
-            "True_North_Lunar_Node", "Mean_North_Lunar_Node", "Lilith", "Mean_Lilith"
+            "True_North_Lunar_Node", "Mean_North_Lunar_Node", "Lilith", "Mean_Lilith", "Selena"
         ]
         
         ASPECT_ANGLES = {"Conjunction": 0, "Sextile": 60, "Square": 90, "Trine": 120, "Opposition": 180}
@@ -859,7 +882,7 @@ class KerykeionEngine:
         node_key = "True_North_Lunar_Node" if natal_inp.node_type == "true" else "Mean_North_Lunar_Node"
         transit_planet_keys = [
             "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", 
-            "Uranus", "Neptune", "Pluto", node_key, "Mean_Lilith", "Chiron"
+            "Uranus", "Neptune", "Pluto", node_key, "Mean_Lilith", "Selena", "Chiron"
         ]
 
         start_date = datetime.date(year, 1, 1)
@@ -975,7 +998,7 @@ class KerykeionEngine:
         immune_to_combust = {
             "Sun", "True_North_Lunar_Node", "Mean_North_Lunar_Node", 
             "True_South_Lunar_Node", "Mean_South_Lunar_Node", 
-            "Lilith", "Mean_Lilith", "Vertex", "Fortune"
+            "Lilith", "Mean_Lilith", "Selena", "Vertex", "Fortune"
         }
 
         for p in chart["planets"]:

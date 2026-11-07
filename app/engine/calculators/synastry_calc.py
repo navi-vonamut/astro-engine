@@ -44,7 +44,7 @@ def get_orb_limit(p1_name: str, p2_name: str, aspect_name: str) -> float:
     # Астероиды, Фиктивные точки, Узлы, Углы - очень узкий орбис даже для мажорных
     elif pair.intersection({
         "True_North_Lunar_Node", "Mean_North_Lunar_Node", "True_South_Lunar_Node", "Mean_South_Lunar_Node",
-        "Lilith", "Mean_Lilith", "Chiron", "Ceres", "Pallas", "Juno", "Vesta",
+        "Lilith", "Mean_Lilith", "Selena", "Chiron", "Ceres", "Pallas", "Juno", "Vesta",
         "Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli", "Vertex", "Fortune"
     }):
         return 2.0

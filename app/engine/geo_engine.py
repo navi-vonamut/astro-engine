@@ -384,11 +384,11 @@ class GeoAstroEngine:
         geopos = (float(inp.lon), float(inp.lat), 0.0)
         
         ls_planets = []
-        # Берем классические планеты + Хирон, Узлы и Лилит
+        # Берем классические планеты + Хирон, Узлы, Лилит и Селену
         target_points = [
             "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", 
             "Saturn", "Uranus", "Neptune", "Pluto", "Chiron", 
-            "True_North_Lunar_Node", "Mean_Lilith"
+            "True_North_Lunar_Node", "Mean_Lilith", "Selena"
         ]
         
         for p_name in target_points:

@@ -13,7 +13,7 @@ SIGN_TO_ID = {sign: i for i, sign in enumerate(SIGNS_SHORT)}
 CATEGORIES = {
     "planets": ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
     "asteroids": ["Chiron", "Ceres", "Pallas", "Juno", "Vesta"],
-    "points": ["True_North_Lunar_Node", "True_South_Lunar_Node", "Mean_Lilith"]
+    "points": ["True_North_Lunar_Node", "True_South_Lunar_Node", "Mean_Lilith", "Selena"]
 }
 
 # Для фоновых событий (чтобы не спамить ИИ) берем только мажорные аспекты
@@ -67,7 +67,7 @@ def generate_content_events(target_sign: str, start_date: str, end_date: str) ->
     delta_days = min(delta_days, 730) 
 
     # Все объекты, которые мы будем трекать
-    TRACKED_OBJECTS = CATEGORIES["planets"] + CATEGORIES["asteroids"] + ["True_North_Lunar_Node", "Mean_Lilith"]
+    TRACKED_OBJECTS = CATEGORIES["planets"] + CATEGORIES["asteroids"] + ["True_North_Lunar_Node", "Mean_Lilith", "Selena"]
     
     events = {
         "ingresses": [],

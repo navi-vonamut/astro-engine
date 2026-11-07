@@ -21,10 +21,11 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --upgrade pip \
  && pip install -r /app/requirements.txt
 
-# Скачиваем файлы орбит астероидов (Хирон, Церера, Паллада, Юнона, Веста) для обеих эпох
+# Скачиваем файлы орбит астероидов (Хирон, Церера, Паллада, Юнона, Веста) и фиктивных точек (Селена/Белая Луна)
 RUN mkdir -p /usr/share/swisseph && \
     wget -qO /usr/share/swisseph/seas_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_18.se1 && \
-    wget -qO /usr/share/swisseph/seas_12.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_12.se1
+    wget -qO /usr/share/swisseph/seas_12.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_12.se1 && \
+    wget -qO /usr/share/swisseph/seorbel.txt https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seorbel.txt
 
 # 3. Копируем исходный код проекта
 COPY . /app

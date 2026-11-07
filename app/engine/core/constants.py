@@ -14,6 +14,7 @@ SWISSEPH_OBJECTS = {
     'Pluto': swe.PLUTO,
     'Chiron': swe.CHIRON,
     'Mean_Lilith': swe.MEAN_APOG,
+    'Selena': getattr(swe, 'WHITE_MOON', 56),
     'True_North_Lunar_Node': swe.TRUE_NODE,
     'Ceres': getattr(swe, 'CERES', 17),     
     'Pallas': getattr(swe, 'PALLAS', 18),   
@@ -39,7 +40,7 @@ ASPECT_RULES = {
 
 # Точки, для которых орбис всегда должен быть строгим (маленьким)
 STRICT_POINTS = [
-    "True_North_Lunar_Node", "True_South_Lunar_Node", "Mean_Lilith", 
+    "True_North_Lunar_Node", "True_South_Lunar_Node", "Mean_Lilith", "Selena", 
     "Fortune", "Vertex", "Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli"
 ]
 
@@ -79,6 +80,7 @@ TARGET_POINTS_BASE = [
     ("Saturn", "Saturn"), ("Uranus", "Uranus"), ("Neptune", "Neptune"), 
     ("Pluto", "Pluto"), ("Chiron", "Chiron"),
     ("Mean_Lilith", "Mean_Lilith"),
+    ("Selena", "Selena"),
     ("Ceres", "Ceres"), ("Pallas", "Pallas"), 
     ("Juno", "Juno"), ("Vesta", "Vesta")
 ]
