@@ -25,7 +25,8 @@ RUN pip install --upgrade pip \
 RUN mkdir -p /usr/share/swisseph && \
     wget -qO /usr/share/swisseph/seas_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_18.se1 && \
     wget -qO /usr/share/swisseph/seas_12.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_12.se1 && \
-    wget -qO /usr/share/swisseph/seorbel.txt https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seorbel.txt
+    wget -qO /usr/share/swisseph/seorbel.txt https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seorbel.txt && \
+    cp /usr/share/swisseph/* /usr/local/lib/python3.11/site-packages/kerykeion/sweph/
 
 # 3. Копируем исходный код проекта
 COPY . /app

@@ -30,31 +30,73 @@ from app.engine.analyzers.scoring import get_compensatory_data
 from app.engine.analyzers.jones_patterns import calculate_jones_pattern
 from app.engine.analyzers.dominants import calculate_dominants
 from app.engine.analyzers.aspect_patterns import calculate_aspect_patterns
+from app.engine.analyzers.compensatory_node_finder import find_compensatory_patterns
+from app.engine.analyzers.psychosomatic_loop_detector import detect_psychosomatic_loop
+from app.engine.analyzers.elemental_therapy_engine import calculate_therapeutic_profile
+from app.engine.analyzers.house_system_router import (
+    determine_house_system,
+    HouseSystemRouter,
+    HouseSystemConfig,
+    UserChartData,
+    CRITICAL_LATITUDE,
+)
+from app.engine.analyzers.house_linkage_parser import (
+    HouseLinkageParser,
+    parse_house_linkages,
+    LinkageGraph,
+    HouseLink,
+)
 from app.engine.analyzers.planet_status import calculate_planet_status
+from app.engine.analyzers.houses_analyzer import analyze_houses
 from app.engine.calculators.content_calc import generate_content_events, generate_lunar_calendar
 from app.engine.analyzers.synastry_scoring import calculate_synastry_indices
+
+# Объекты и точки, которые астрологически НЕ могут быть ретроградными или стационарными
+# (Светила, лунные узлы, фиктивные кармические точки и угловые куспиды)
+NON_RETRO_OBJECTS = {
+    "Sun", "Moon",
+    "True_North_Lunar_Node", "Mean_North_Lunar_Node",
+    "True_South_Lunar_Node", "Mean_South_Lunar_Node",
+    "North_Node", "South_Node", "Node",
+    "Lilith", "Mean_Lilith", "True_Lilith",
+    "Selena", "White_Moon",
+    "Vertex", "Fortune",
+    "Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli"
+}
 
 class KerykeionEngine:
     def __init__(self):
         # 🔥 Жестко указываем путь к системной папке с эфемеридами,
         # чтобы переопределить дефолтные настройки Kerykeion
         import shutil, os, kerykeion
-        kery_sweph = os.path.join(os.path.dirname(kerykeion.__file__), 'sweph', 'seorbel.txt')
+        kery_sweph_dir = os.path.join(os.path.dirname(kerykeion.__file__), 'sweph')
+        os.makedirs(kery_sweph_dir, exist_ok=True)
         if os.path.exists('/app/data/swisseph/seorbel.txt'):
-            for dst in ('/usr/share/swisseph/seorbel.txt', kery_sweph):
+            for dst in ('/usr/share/swisseph/seorbel.txt', os.path.join(kery_sweph_dir, 'seorbel.txt')):
                 try:
                     if not os.path.exists(dst):
                         shutil.copy('/app/data/swisseph/seorbel.txt', dst)
                 except Exception:
                     pass
+        if os.path.exists('/usr/share/swisseph'):
+            for fname in os.listdir('/usr/share/swisseph'):
+                src = os.path.join('/usr/share/swisseph', fname)
+                dst = os.path.join(kery_sweph_dir, fname)
+                if os.path.isfile(src) and not os.path.exists(dst):
+                    try:
+                        shutil.copy(src, dst)
+                    except Exception:
+                        pass
         swe.set_ephe_path('/usr/share/swisseph')
     def build_subject(self, inp: BirthInput):
         y, m, d = parse_ymd(inp.date)
         hh, mm = parse_hm(inp.time)
+        hs_config = determine_house_system(latitude=float(inp.lat), preferred_system=inp.house_system)
+        effective_h_sys = hs_config.house_system_code
         subj = AstrologicalSubjectFactory.from_birth_data(
             name=inp.name, year=y, month=m, day=d, hour=hh, minute=mm,
             lng=float(inp.lon), lat=float(inp.lat),
-            tz_str=tz_to_pytz(str(inp.tz)), houses_system_identifier=inp.house_system, online=False,
+            tz_str=tz_to_pytz(str(inp.tz)), houses_system_identifier=effective_h_sys, online=False,
         )
         swe.set_ephe_path('/usr/share/swisseph')
         return subj
@@ -93,6 +135,10 @@ class KerykeionEngine:
                              "Ninth_House": 9, "Tenth_House": 10, "Eleventh_House": 11, "Twelfth_House": 12}
                 house_val = house_map.get(house_val, 1)
 
+            is_non_retro = display_name in NON_RETRO_OBJECTS
+            is_retro = False if is_non_retro else getattr(point, "retrograde", real_speed < 0)
+            is_stationary = False if is_non_retro else (abs(real_speed) < 0.05)
+
             return {
                 "name": display_name,
                 "sign": getattr(point, "sign", ""),
@@ -100,9 +146,9 @@ class KerykeionEngine:
                 "degree": getattr(point, "position", 0.0),
                 "abs_pos": getattr(point, "abs_pos", 0.0),
                 "house": house_val,
-                "is_retro": getattr(point, "retrograde", real_speed < 0),
+                "is_retro": is_retro,
                 "speed": real_speed,
-                "is_stationary": abs(real_speed) < 0.05
+                "is_stationary": is_stationary
             }
             
         # === 100% ЖЕЛЕЗОБЕТОННЫЙ ФОЛЛБЕК НА SWISSEPH ===
@@ -123,6 +169,10 @@ class KerykeionEngine:
             
             sign_id = int(lon // 30)
             
+            is_non_retro = display_name in NON_RETRO_OBJECTS
+            is_retro = False if is_non_retro else (speed < 0)
+            is_stationary = False if is_non_retro else (abs(speed) < 0.05)
+
             return {
                 "name": display_name,
                 "sign": SIGNS_SHORT[sign_id], 
@@ -130,9 +180,9 @@ class KerykeionEngine:
                 "degree": lon % 30,
                 "abs_pos": lon,
                 "house": None, 
-                "is_retro": speed < 0,
+                "is_retro": is_retro,
                 "speed": speed,
-                "is_stationary": abs(speed) < 0.05
+                "is_stationary": is_stationary
             }
             
         return None
@@ -339,9 +389,9 @@ class KerykeionEngine:
                 "degree": sn_abs_pos % 30,
                 "abs_pos": sn_abs_pos,
                 "house": get_house_for_degree(sn_abs_pos, houses_list) if houses_list else None,
-                "is_retro": north_node.get("is_retro", False),
+                "is_retro": False,
                 "speed": north_node.get("speed", 0.0),
-                "is_stationary": north_node.get("is_stationary", False)
+                "is_stationary": False
             })
 
         # Вычисляем Владыку Рождения (Chart Ruler)
@@ -405,6 +455,9 @@ class KerykeionEngine:
                     "house": None, "is_retro": False, "speed": 0.0, "is_stationary": False
                 })
 
+        # Маршрутизация системы домов (Whole Sign при |lat| >= 60.0)
+        hs_config = determine_house_system(latitude=float(inp.lat), preferred_system=inp.house_system)
+
         # Собираем базовый результат
         res = {
             "meta": {
@@ -412,8 +465,16 @@ class KerykeionEngine:
                 "subject": inp.name,
                 "datetime": f"{norm_date(inp.date)}T{inp.time}",
                 "location": {"lat": inp.lat, "lon": inp.lon},
-                "chart_ruler": chart_ruler
+                "chart_ruler": chart_ruler,
+                "house_system": hs_config.house_system_code,
+                "house_system_used": hs_config.system_name,
+                "is_system_auto_switched": hs_config.is_auto_switched,
+                "house_system_reason": hs_config.reason,
             },
+            "house_system_used": hs_config.system_name,
+            "is_system_auto_switched": hs_config.is_auto_switched,
+            "house_system_reason": hs_config.reason,
+            "house_system_code": hs_config.house_system_code,
             "planets": planets_list,
             "houses": houses_list
         }
@@ -433,11 +494,40 @@ class KerykeionEngine:
         # === ТЯЖЕЛЫЕ АНАЛИЗАТОРЫ (выполняются только для полной натальной карты) ===
         clean_aspects = calculate_natal_aspects(planets_list, subject.julian_day, custom_orbs=getattr(inp, "custom_orbs", None))
         
+        # 🔥 АНАЛИЗАТОР ДОМОВ (АНАТОМИЯ И ПУСТЫЕ ДОМА)
+        houses_analysis = analyze_houses(houses_list, planets_list, clean_aspects)
+        for h_data, h_analysis in zip(houses_list, houses_analysis):
+            h_data.update({
+                "is_empty": h_analysis["is_empty"],
+                "planets": h_analysis["planets"],
+                "cusp_sign": h_analysis["cusp_sign"],
+                "ruler_planet": h_analysis["ruler_planet"],
+                "ruler_house": h_analysis["ruler_house"],
+                "ruler_sign": h_analysis["ruler_sign"],
+                "ruler_aspects": h_analysis["ruler_aspects"],
+                "house_tension_score": h_analysis["house_tension_score"],
+                "tension_level": h_analysis["tension_level"]
+            })
+
+        comp_patterns = find_compensatory_patterns(clean_aspects, as_dict=True).get("compensatory_patterns", [])
+        psychosomatic_diag = detect_psychosomatic_loop(
+            houses_list, planets_list, clean_aspects, compensatory_patterns=comp_patterns
+        )
+        therapeutic_prof = calculate_therapeutic_profile(
+            houses_list, planets_list, clean_aspects
+        )
+        house_linkage_graph = parse_house_linkages(houses_list, planets_list)
+
         res.update({
             "aspects": clean_aspects,
+            "houses_analysis": houses_analysis,
             "jones_pattern": calculate_jones_pattern(planets_list),
             "dominants": calculate_dominants(planets_list, houses_list, clean_aspects),
             "aspect_patterns": calculate_aspect_patterns(clean_aspects),
+            "compensatory_patterns": comp_patterns,
+            "psychosomatic_diagnosis": psychosomatic_diag.model_dump(exclude_none=True),
+            "therapeutic_profile": therapeutic_prof.model_dump(exclude_none=True),
+            "house_linkages": house_linkage_graph.model_dump(mode="json"),
             "planet_status": calculate_planet_status(clean_aspects),
             "compensatory": get_compensatory_data(planets_list, clean_aspects),
             "balance": {

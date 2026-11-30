@@ -92,7 +92,9 @@ ASPECT_PATTERN_NAMES = {
     "yod": "Yod",
     "grand_cross": "Grand Cross",
     "mystic_rectangle": "Mystic Rectangle",
-    "kite": "Kite"
+    "kite": "Kite",
+    "synthetic_triangle": "Synthetic Triangle",
+    "bisextile": "Bisextile"
 }
 
 JONES_PATTERN_NAMES = {

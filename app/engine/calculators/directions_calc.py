@@ -130,41 +130,39 @@ def calculate_directional_aspects(
                         "is_major": aspect_name in MAJOR_ASPECTS
                     })
 
-    # 2. Дирекционные планеты -> Натальные дома (углы и куспиды)
+    # Исключаем кардинальные куспиды (1, 4, 7, 10), так как углы (Ascendant, Imum_Coeli, Descendant, Medium_Coeli)
+    # уже присутствуют в массиве planets / directed_planets и обрабатываются в блоке 1.
+    INTERMEDIATE_HOUSES = {2, 3, 5, 6, 8, 9, 11, 12}
+    natal_intermediate_houses = [nh for nh in natal_houses if nh.get("house") in INTERMEDIATE_HOUSES]
+    directed_intermediate_houses = [dh for dh in directed_houses if dh.get("house") in INTERMEDIATE_HOUSES]
+
+    # 2. Дирекционные планеты (и углы) -> Натальные промежуточные куспиды домов
     for dp in directed_planets:
-        for nh in natal_houses:
+        for nh in natal_intermediate_houses:
             diff = abs(dp["abs_pos"] - nh["abs_pos"]) % 360.0
             if diff > 180.0:
                 diff = 360.0 - diff
 
             h_name = f"House_{nh['house']}"
-            if nh["house"] == 1: h_name = "Ascendant"
-            elif nh["house"] == 10: h_name = "Medium_Coeli"
-            elif nh["house"] == 7: h_name = "Descendant"
-            elif nh["house"] == 4: h_name = "Imum_Coeli"
 
             for aspect_name, target_angle in DIRECTION_ASPECT_ANGLES.items():
                 orb = abs(diff - target_angle)
                 if orb <= max_orb:
                     aspects.append({
                         "directed_point": dp["name"],
-                        "directed_type": "planet",
+                        "directed_type": "house" if dp["name"] in ("Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli") else "planet",
                         "natal_point": h_name,
                         "natal_type": "house",
                         "aspect": aspect_name,
                         "angle": target_angle,
                         "orb": round(orb, 4),
-                        "exactness": round(1.0 - (orb / max_orb), 2),
+                        "exactness": round(1.0 - (orb / max_orb), 2) if max_orb > 0 else 1.0,
                         "is_major": aspect_name in MAJOR_ASPECTS
                     })
 
-    # 3. Дирекционные дома -> Натальные планеты
-    for dh in directed_houses:
+    # 3. Дирекционные промежуточные куспиды домов -> Натальные планеты (и углы)
+    for dh in directed_intermediate_houses:
         h_name = f"House_{dh['house']}"
-        if dh["house"] == 1: h_name = "Ascendant"
-        elif dh["house"] == 10: h_name = "Medium_Coeli"
-        elif dh["house"] == 7: h_name = "Descendant"
-        elif dh["house"] == 4: h_name = "Imum_Coeli"
 
         for np in natal_planets:
             diff = abs(dh["abs_pos"] - np["abs_pos"]) % 360.0
@@ -178,14 +176,37 @@ def calculate_directional_aspects(
                         "directed_point": h_name,
                         "directed_type": "house",
                         "natal_point": np["name"],
-                        "natal_type": "planet",
+                        "natal_type": "house" if np["name"] in ("Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli") else "planet",
                         "aspect": aspect_name,
                         "angle": target_angle,
                         "orb": round(orb, 4),
-                        "exactness": round(1.0 - (orb / max_orb), 2),
+                        "exactness": round(1.0 - (orb / max_orb), 2) if max_orb > 0 else 1.0,
                         "is_major": aspect_name in MAJOR_ASPECTS
                     })
 
-    # Сортируем аспекты по точнейшему орбису
+    # Сортируем аспекты по точнейшему орбису и выполняем финальную дедупликацию
     aspects.sort(key=lambda a: a["orb"])
-    return aspects
+
+    def _norm_point(name: str) -> str:
+        s = (name or "").strip()
+        low = s.lower()
+        if low in ("asc", "ascendant", "house_1"):
+            return "Ascendant"
+        if low in ("dsc", "desc", "descendant", "house_7"):
+            return "Descendant"
+        if low in ("mc", "medium_coeli", "house_10"):
+            return "Medium_Coeli"
+        if low in ("ic", "imum_coeli", "house_4"):
+            return "Imum_Coeli"
+        return s
+
+    deduped: List[Dict[str, Any]] = []
+    seen_keys = set()
+    for a in aspects:
+        key = (_norm_point(a["directed_point"]), a["aspect"], _norm_point(a["natal_point"]))
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        deduped.append(a)
+
+    return deduped

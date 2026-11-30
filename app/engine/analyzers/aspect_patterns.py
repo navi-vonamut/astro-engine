@@ -5,8 +5,12 @@ def calculate_aspect_patterns(aspects_list):
     """Ищет замкнутые фигуры аспектов"""
     aspect_map = {}
     for a in aspects_list:
-        p1, p2, a_type = a.get('p1'), a.get('p2'), a.get('type')
+        p1 = a.get('p1') or a.get('planet1')
+        p2 = a.get('p2') or a.get('planet2')
+        a_type = (a.get('type') or a.get('aspect') or '').lower()
         if not p1 or not p2: continue
+        if a_type == 'inconjunct':
+            a_type = 'quincunx'
         if p1 not in aspect_map: aspect_map[p1] = {}
         if p2 not in aspect_map: aspect_map[p2] = {}
         aspect_map[p1][p2] = a_type
@@ -15,7 +19,7 @@ def calculate_aspect_patterns(aspects_list):
     def get_aspect(p1, p2):
         return aspect_map.get(p1, {}).get(p2)
 
-    excluded_points = ["Ascendant", "Medium_Coeli", "Descendant", "Imum_Coeli"]
+    excluded_points = ["Ascendant", "Medium_Coeli", "Descendant", "Imum_Coeli", "Vertex", "Fortune"]
     active_planets = [p for p in aspect_map.keys() if p not in excluded_points]
     
     patterns = []
@@ -42,6 +46,20 @@ def calculate_aspect_patterns(aspects_list):
             apex = p3 if get_aspect(p1, p2) == 'sextile' else p2 if get_aspect(p1, p3) == 'sextile' else p1
             patterns.append({
                 "name": ASPECT_PATTERN_NAMES["yod"], "type": "yod", 
+                "planets": list(combo), "apex": apex
+            })
+
+        elif edges.count('opposition') == 1 and edges.count('trine') == 1 and edges.count('sextile') == 1:
+            apex = p3 if get_aspect(p1, p2) == 'opposition' else p2 if get_aspect(p1, p3) == 'opposition' else p1
+            patterns.append({
+                "name": ASPECT_PATTERN_NAMES["synthetic_triangle"], "type": "synthetic_triangle", 
+                "planets": list(combo), "apex": apex
+            })
+
+        elif edges.count('trine') == 1 and edges.count('sextile') == 2:
+            apex = p3 if get_aspect(p1, p2) == 'trine' else p2 if get_aspect(p1, p3) == 'trine' else p1
+            patterns.append({
+                "name": ASPECT_PATTERN_NAMES["bisextile"], "type": "bisextile", 
                 "planets": list(combo), "apex": apex
             })
 

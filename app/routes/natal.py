@@ -6,6 +6,7 @@ from app.deps import verify_internal_api_key
 from app.schemas import NatalChartRequest
 from app.engine.kerykeion_engine import KerykeionEngine
 from app.engine.core.models import BirthInput
+from app.engine.analyzers.house_system_router import determine_house_system
 
 router = APIRouter(tags=["natal"])
 
@@ -14,6 +15,7 @@ _engine = KerykeionEngine()
 @router.post("/natal")
 async def natal(request: NatalChartRequest, api_key: str = Depends(verify_internal_api_key)):
     """Обычный расчет для Телеграм-бота (только JSON)"""
+    hs_config = determine_house_system(latitude=request.lat, preferred_system=request.house_system or "P")
     inp = BirthInput(
         name="Person",
         date=request.date,
@@ -21,6 +23,7 @@ async def natal(request: NatalChartRequest, api_key: str = Depends(verify_intern
         tz=request.tz,
         lat=request.lat,
         lon=request.lon,
+        house_system=hs_config.house_system_code,
     )
     return _engine.natal(inp)
 
@@ -30,7 +33,9 @@ async def natal_web(request: NatalChartRequest, api_key: str = Depends(verify_in
     """Основной расчет для Сайта (Только JSON данные)"""
     
     client_name = getattr(request, "name", "User") 
-    h_sys = getattr(request, "house_system", "P")
+    raw_h_sys = getattr(request, "house_system", "P")
+    hs_config = determine_house_system(latitude=request.lat, preferred_system=raw_h_sys)
+    h_sys = hs_config.house_system_code
     n_type = getattr(request, "node_type", "true") 
     c_sys = getattr(request, "coord_system", "") or ""
     c_orbs = getattr(request, "custom_orbs", None)
@@ -58,7 +63,9 @@ async def natal_svg(request: NatalChartRequest, api_key: str = Depends(verify_in
     """Отдельная ручка для генерации SVG картинки (Вызывается по кнопке)"""
     
     client_name = getattr(request, "name", "User") 
-    h_sys = getattr(request, "house_system", "P")
+    raw_h_sys = getattr(request, "house_system", "P")
+    hs_config = determine_house_system(latitude=request.lat, preferred_system=raw_h_sys)
+    h_sys = hs_config.house_system_code
 
     inp = BirthInput(
         name=client_name,

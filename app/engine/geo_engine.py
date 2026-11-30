@@ -378,6 +378,7 @@ class GeoAstroEngine:
             name=inp.name, year=y, month=m, day=d, hour=hh, minute=mm,
             lng=float(inp.lon), lat=float(inp.lat), tz_str=tz_to_pytz(str(inp.tz))
         )
+        swe.set_ephe_path('/usr/share/swisseph')
         jd = subject.julian_day
         
         # 2. Координаты наблюдателя (Долгота, Широта, Высота над морем = 0)
@@ -395,8 +396,14 @@ class GeoAstroEngine:
             swe_id = SWISSEPH_OBJECTS.get(p_name)
             if swe_id is None: continue
                 
-            # Получаем стандартные эклиптические координаты
-            res_ecl, _ = swe.calc_ut(jd, swe_id, swe.FLG_SWIEPH)
+            try:
+                # Получаем стандартные эклиптические координаты
+                res_ecl, _ = swe.calc_ut(jd, swe_id, swe.FLG_SWIEPH)
+            except Exception:
+                try:
+                    res_ecl, _ = swe.calc_ut(jd, swe_id, swe.FLG_MOSEPH)
+                except Exception:
+                    continue
             pos = (res_ecl[0], res_ecl[1], res_ecl[2]) # lon, lat, dist
             
             # Переводим эклиптику в горизонтальную систему координат
