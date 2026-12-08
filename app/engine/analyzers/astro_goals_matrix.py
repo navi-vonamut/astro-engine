@@ -54,6 +54,13 @@ ASTRO_GOALS_MATRIX: Dict[str, Dict[str, Any]] = {
         "target_planets": ["Venus", "Jupiter", "Pluto"],
         "target_angles": ["MC", "ASC", "Zenith"],
         "avoid_hard_aspects_from": ["Saturn", "Neptune"]  # Avoid debts and financial losses
+    },
+    "travel_and_adventure": {
+        "name": "Travel, Exploration, and Vitality",
+        "description": "Inspiring trips, retreats, smooth logistics, expanding horizons.",
+        "target_planets": ["Jupiter", "Moon", "Mercury", "Venus"],
+        "target_angles": ["ASC", "MC", "DSC"],
+        "avoid_hard_aspects_from": ["Saturn", "Mars"]  # Avoid delays, accidents, and harsh friction
     }
 }
 

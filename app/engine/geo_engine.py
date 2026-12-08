@@ -3,7 +3,7 @@ import math
 import os
 import requests
 import numpy as np
-from typing import Dict, Any
+from typing import Dict, Any, List, Optional, Set, Tuple
 
 from app.engine.core.models import BirthInput
 from kerykeion import AstrologicalSubjectFactory
@@ -15,7 +15,220 @@ from app.engine.core.geo_math import (
 )
 from app.engine.analyzers.astro_goals_matrix import get_goal_profile
 
+PARAN_PLANETS = (
+    "Sun",
+    "Moon",
+    "Mercury",
+    "Venus",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune",
+    "Pluto",
+)
+PARAN_LAT_LIMIT = 70.0
+PARAN_ORB_DEG = 1.0
+HARMONIOUS_PARAN_PLANETS = {"Venus", "Jupiter", "Sun", "Moon"}
+CHALLENGING_PARAN_PLANETS = {"Saturn", "Pluto", "Mars"}
+
+
+def _normalize_180(deg: float) -> float:
+    """Normalize angle in degrees to (-180.0, 180.0]."""
+    val = ((deg + 180.0) % 360.0) - 180.0
+    if val <= -180.0:
+        val += 360.0
+    return val
+
+
 class GeoAstroEngine:
+
+    def _get_equatorial_snapshot(self, jd_ut: float, target_planets=None) -> tuple[float, Dict[str, Tuple[float, float]]]:
+        """Compute Greenwich Mean Sidereal Time (deg) and equatorial (RA, Dec) in degrees."""
+        gst_deg = swe.sidtime(jd_ut) * 15.0
+        objects = target_planets if target_planets is not None else SWISSEPH_OBJECTS.keys()
+        coords: Dict[str, Tuple[float, float]] = {}
+        for p_name in objects:
+            p_id = SWISSEPH_OBJECTS.get(p_name)
+            if p_id is None:
+                continue
+            try:
+                res, _ = swe.calc_ut(jd_ut, p_id, swe.FLG_SWIEPH | swe.FLG_EQUATORIAL)
+                coords[p_name] = (float(res[0]), float(res[1]))
+            except Exception:
+                continue
+        return gst_deg, coords
+
+    @measure_time
+    def calculate_parans(
+        self,
+        jd_ut: float,
+        planet_coords: Optional[Dict[str, Tuple[float, float]]] = None,
+        gst_deg: Optional[float] = None,
+    ) -> List[Dict[str, Any]]:
+        """
+        Analytically compute Latitudinal Parans for the 10 classical/modern major planets (45 pairs).
+        Uses the exact same equatorial (RA, Dec) and GMST as get_astrocartography_lines so
+        (lat, crossing_lon) lands strictly on ACG line intersections.
+        """
+        if planet_coords is None or gst_deg is None:
+            computed_gst, computed_coords = self._get_equatorial_snapshot(jd_ut, PARAN_PLANETS)
+            if gst_deg is None:
+                gst_deg = computed_gst
+            if planet_coords is None:
+                planet_coords = computed_coords
+
+        active_planets = [p for p in PARAN_PLANETS if p in planet_coords]
+        parans: List[Dict[str, Any]] = []
+
+        unit_vecs: Dict[str, Tuple[float, float, float]] = {}
+        for p in active_planets:
+            ra_deg, dec_deg = planet_coords[p]
+            ra_rad = math.radians(ra_deg)
+            dec_rad = math.radians(dec_deg)
+            cos_dec = math.cos(dec_rad)
+            unit_vecs[p] = (
+                cos_dec * math.cos(ra_rad),
+                cos_dec * math.sin(ra_rad),
+                math.sin(dec_rad),
+            )
+
+        def _append_meridian_horizon(
+            mer_planet: str,
+            mer_ra: float,
+            hor_planet: str,
+            hor_ra: float,
+            hor_dec: float,
+        ) -> None:
+            tan_dec = math.tan(math.radians(hor_dec))
+            if abs(tan_dec) <= 1e-6:
+                return
+            for angle1, lst in (("MC", mer_ra % 360.0), ("IC", (mer_ra + 180.0) % 360.0)):
+                h2 = _normalize_180(lst - hor_ra)
+                lat = math.degrees(math.atan(-math.cos(math.radians(h2)) / tan_dec))
+                if abs(lat) > PARAN_LAT_LIMIT:
+                    continue
+                angle2 = "ASC" if h2 < 0 else "DSC"
+                crossing_lon = _normalize_180(lst - gst_deg)
+                parans.append(
+                    {
+                        "p1": mer_planet,
+                        "angle1": angle1,
+                        "p2": hor_planet,
+                        "angle2": angle2,
+                        "lat": round(lat, 2),
+                        "crossing_lon": round(crossing_lon, 2),
+                        "type": "meridian_horizon",
+                    }
+                )
+
+        n_planets = len(active_planets)
+        for i in range(n_planets):
+            p1 = active_planets[i]
+            ra1, dec1 = planet_coords[p1]
+            v1x, v1y, v1z = unit_vecs[p1]
+            for j in range(i + 1, n_planets):
+                p2 = active_planets[j]
+                ra2, dec2 = planet_coords[p2]
+                v2x, v2y, v2z = unit_vecs[p2]
+
+                # 1. Meridian x Horizon in both directions (P1->P2 and P2->P1)
+                _append_meridian_horizon(p1, ra1, p2, ra2, dec2)
+                _append_meridian_horizon(p2, ra2, p1, ra1, dec1)
+
+                # 2. Horizon x Horizon via scalar 3D cross-product
+                cx = v1y * v2z - v1z * v2y
+                cy = v1z * v2x - v1x * v2z
+                cz = v1x * v2y - v1y * v2x
+                norm_n = math.sqrt(cx * cx + cy * cy + cz * cz)
+                if norm_n < 1e-6:
+                    continue
+                nx, ny, nz = cx / norm_n, cy / norm_n, cz / norm_n
+                for sx, sy, sz in ((nx, ny, nz), (-nx, -ny, -nz)):
+                    z_clamped = max(-1.0, min(1.0, sz))
+                    lat = math.degrees(math.asin(z_clamped))
+                    if abs(lat) > PARAN_LAT_LIMIT:
+                        continue
+                    lst = math.degrees(math.atan2(sy, sx)) % 360.0
+                    crossing_lon = _normalize_180(lst - gst_deg)
+                    h1 = _normalize_180(lst - ra1)
+                    h2 = _normalize_180(lst - ra2)
+                    angle1 = "ASC" if h1 < 0 else "DSC"
+                    angle2 = "ASC" if h2 < 0 else "DSC"
+                    parans.append(
+                        {
+                            "p1": p1,
+                            "angle1": angle1,
+                            "p2": p2,
+                            "angle2": angle2,
+                            "lat": round(lat, 2),
+                            "crossing_lon": round(crossing_lon, 2),
+                            "type": "horizon_horizon",
+                        }
+                    )
+
+        return parans
+
+    def match_parans_for_latitude(
+        self,
+        parans: List[Dict[str, Any]],
+        target_lat: float,
+        goal_key: Optional[str] = None,
+        afflicted_planets: Optional[Set[str]] = None,
+        limit: int = 5,
+    ) -> Tuple[List[Dict[str, Any]], int]:
+        """Match top latitudinal parans within +-1.0 deg of city_lat and classify tone."""
+        if not parans or abs(target_lat) > PARAN_LAT_LIMIT + PARAN_ORB_DEG:
+            return [], 0
+
+        afflicted = afflicted_planets or set()
+        target_set: Set[str] = set()
+        avoid_set: Set[str] = set(afflicted)
+
+        if goal_key:
+            profile = get_goal_profile(goal_key)
+            target_set = set(profile.get("target_planets", []))
+            avoid_set |= set(profile.get("avoid_hard_aspects_from", []))
+
+        matched: List[Dict[str, Any]] = []
+        for paran in parans:
+            delta_deg = abs(float(target_lat) - float(paran["lat"]))
+            if delta_deg > PARAN_ORB_DEG:
+                continue
+            strength = round(1.0 - (delta_deg / PARAN_ORB_DEG), 2)
+            delta_km = round(delta_deg * 111.32, 1)
+            p1, p2 = paran["p1"], paran["p2"]
+
+            if goal_key:
+                if p1 in avoid_set or p2 in avoid_set:
+                    tone = "challenging"
+                elif p1 in target_set and p2 in target_set:
+                    tone = "harmonious"
+                else:
+                    tone = "neutral"
+            else:
+                if p1 in afflicted or p2 in afflicted or (
+                    p1 in CHALLENGING_PARAN_PLANETS and p2 in CHALLENGING_PARAN_PLANETS
+                ):
+                    tone = "challenging"
+                elif p1 in HARMONIOUS_PARAN_PLANETS and p2 in HARMONIOUS_PARAN_PLANETS:
+                    tone = "harmonious"
+                else:
+                    tone = "neutral"
+
+            matched.append(
+                {
+                    **paran,
+                    "delta_deg": round(delta_deg, 2),
+                    "delta_km": delta_km,
+                    "strength": strength,
+                    "tone": tone,
+                }
+            )
+
+        matched.sort(key=lambda item: (-item["strength"], item["delta_km"]))
+        total_count = len(matched)
+        return (matched[:limit] if limit > 0 else matched), total_count
 
     # ==========================================
     # 1. АСТРОКАРТОГРАФИЯ (ACG)
@@ -24,15 +237,11 @@ class GeoAstroEngine:
     def get_astrocartography_lines(self, inp: BirthInput) -> Dict[str, Any]:
         result = {}
         jd = get_utc_jd_from_input(inp)
-        gst_deg = swe.sidtime(jd) * 15.0
+        gst_deg, eq_coords = self._get_equatorial_snapshot(jd)
         MAX_MERCATOR_LAT = 85.0
         base_lats = np.arange(-MAX_MERCATOR_LAT, MAX_MERCATOR_LAT + 1, 1.0).tolist()
         
-        for p_name, p_id in SWISSEPH_OBJECTS.items():
-            try:
-                res, _ = swe.calc_ut(jd, p_id, swe.FLG_SWIEPH | swe.FLG_EQUATORIAL)
-            except Exception: continue
-            ra, decl = res[0], res[1]
+        for p_name, (ra, decl) in eq_coords.items():
             lines = {"MC": [], "IC": [], "ASC": [], "DSC": [], "Zenith": []}
             
             lon_mc = normalize_lon(ra - gst_deg)
@@ -161,7 +370,17 @@ class GeoAstroEngine:
     # 3. COMBINED SCORING 
     # ==========================================
     @measure_time
-    def calculate_city_scores_combined(self, acg_data, ls_data, cities, birth_lat, birth_lon, goal_key: str = None):
+    def calculate_city_scores_combined(
+        self,
+        acg_data,
+        ls_data,
+        cities,
+        birth_lat,
+        birth_lon,
+        goal_key: str = None,
+        parans: Optional[List[Dict[str, Any]]] = None,
+        afflicted_planets: Optional[Set[str]] = None,
+    ):
         MAX_ORB_KM = 700.0; R_EARTH = 6371.0; LS_ORB_DEGREES = 3.0 
         
         # --- НОВАЯ ЛОГИКА: Получаем целевые планеты ---
@@ -272,22 +491,44 @@ class GeoAstroEngine:
             
             has_acg = len(current_aspects) > 0
             has_ls = len(ls_aspects) > 0
-            is_crossing = has_acg and has_ls
-            
+            acg_ls_crossing = has_acg and has_ls
+
+            matched_parans: List[Dict[str, Any]] = []
+            parans_count = 0
+            if parans:
+                matched_parans, parans_count = self.match_parans_for_latitude(
+                    parans=parans,
+                    target_lat=float(city['lat']),
+                    goal_key=goal_key,
+                    afflicted_planets=afflicted_planets,
+                    limit=5,
+                )
+
             all_aspects = current_aspects + ls_aspects
             all_aspects.sort(key=lambda x: x['score'], reverse=True)
-            
+
             if all_aspects:
                 # --- Считаем общий балл для города ---
-                total_city_score = sum(asp['score'] for asp in all_aspects)
-                # Даем бонус городу, если там пересекаются линии ACG и Local Space
-                if is_crossing:
-                     total_city_score = int(total_city_score * 1.2)
+                total_city_score = float(sum(asp['score'] for asp in all_aspects))
+                # Бонус за пересечение ACG-линии и луча Local Space
+                if acg_ls_crossing:
+                    total_city_score *= 1.2
+                # Бонус до +15% * strength за гармоничные широтные параны цели
+                if matched_parans and goal_key:
+                    best_harmonious_strength = max(
+                        (p['strength'] for p in matched_parans if p.get('tone') == 'harmonious'),
+                        default=0.0,
+                    )
+                    if best_harmonious_strength > 0:
+                        total_city_score *= (1.0 + 0.15 * best_harmonious_strength)
 
                 c_copy = city.copy()
                 c_copy['aspects'] = all_aspects
-                c_copy['is_crossing'] = is_crossing
-                c_copy['total_score'] = total_city_score # Добавляем общий балл для сортировки
+                c_copy['is_crossing'] = acg_ls_crossing
+                c_copy['acg_ls_crossing'] = acg_ls_crossing
+                c_copy['parans'] = matched_parans
+                c_copy['parans_count'] = parans_count
+                c_copy['total_score'] = int(round(total_city_score)) # Добавляем общий балл для сортировки
                 final_cities.append(c_copy)
                 
         # --- Сортируем города по убыванию общего балла ---
@@ -323,17 +564,44 @@ class GeoAstroEngine:
         }
 
     @measure_time
-    def check_single_point(self, inp: BirthInput, target_lat: float, target_lon: float, target_name: str = "Target") -> Dict[str, Any]:
+    def check_single_point(
+        self,
+        inp: BirthInput,
+        target_lat: float,
+        target_lon: float,
+        target_name: str = "Target",
+        goal_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
         acg_data = self.get_astrocartography_lines(inp)
         ls_data = self.get_local_space_lines(inp)
-        
+        jd = get_utc_jd_from_input(inp)
+        parans = self.calculate_parans(jd)
+
         single_city = [{"name": target_name, "lat": target_lat, "lon": target_lon, "country": "Custom Point"}]
-        
-        results = self.calculate_city_scores_combined(acg_data, ls_data, single_city, float(inp.lat), float(inp.lon))
+
+        results = self.calculate_city_scores_combined(
+            acg_data,
+            ls_data,
+            single_city,
+            float(inp.lat),
+            float(inp.lon),
+            goal_key=goal_key,
+            parans=parans,
+        )
         if results and len(results) > 0:
             return results[0]
-        
-        return {"name": target_name, "lat": target_lat, "lon": target_lon, "aspects": [], "is_crossing": False}
+
+        matched_parans, parans_count = self.match_parans_for_latitude(parans, target_lat, goal_key=goal_key, limit=5)
+        return {
+            "name": target_name,
+            "lat": target_lat,
+            "lon": target_lon,
+            "aspects": [],
+            "is_crossing": False,
+            "acg_ls_crossing": False,
+            "parans": matched_parans,
+            "parans_count": parans_count,
+        }
 
     @measure_time
     def check_local_space_point(self, inp: BirthInput, target_lat: float, target_lon: float, target_name: str = "Target") -> Dict[str, Any]:

@@ -3,6 +3,7 @@ from typing import List
 
 from app.deps import verify_internal_api_key
 from app.engine.core.models import BirthInput
+from app.engine.core.utils import get_utc_jd_from_input
 from app.engine.geo_engine import GeoAstroEngine
 from app.engine.kerykeion_engine import KerykeionEngine
 from app.geo.cities import get_major_cities  # Нужен для Astrocartography-Full
@@ -44,17 +45,19 @@ async def calculate_full_map(req: NatalChartRequest, api_key: str = Depends(veri
         inp = to_birth_input(req)
         map_data = geo_engine.get_astrocartography_lines(inp)
         ls_data = geo_engine.get_local_space_lines(inp)
-        
+        parans = geo_engine.calculate_parans(get_utc_jd_from_input(inp))
+
         cities = get_major_cities()
         scored_cities = geo_engine.calculate_city_scores_combined(
-            map_data, ls_data, cities, float(inp.lat), float(inp.lon)
+            map_data, ls_data, cities, float(inp.lat), float(inp.lon), parans=parans
         )
 
         return {
             "status": "success",
             "lines": map_data,
             "ls_data": ls_data,
-            "cities": scored_cities
+            "cities": scored_cities,
+            "parans": parans,
         }
     except Exception as e:
         print(f"❌ CRITICAL ENGINE ERROR: {e}")
@@ -93,6 +96,10 @@ async def evaluate_city(req: RelocationRequest, api_key: str = Depends(verify_in
     try:
         inp = to_birth_input(req) # Используем ту же схему (работает благодаря наследованию)
         raw_data = geo_engine.get_relocation_raw_data(inp, req.target_lat, req.target_lon, req.city_name)
+        parans = geo_engine.calculate_parans(get_utc_jd_from_input(inp))
+        matched_parans, parans_count = geo_engine.match_parans_for_latitude(parans, req.target_lat, limit=5)
+        raw_data["parans"] = matched_parans
+        raw_data["parans_count"] = parans_count
         return {"status": "success", "data": raw_data}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

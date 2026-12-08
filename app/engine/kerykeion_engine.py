@@ -1391,49 +1391,74 @@ class KerykeionEngine:
                     "top_cities": []
                 }
         
-        # 5. Генерируем сырые линии ACG и LS через гео-движок
+        # 5. Генерируем сырые линии ACG, LS и широтные параны через гео-движок
+        from app.engine.core.utils import get_utc_jd_from_input
         geo_engine = GeoAstroEngine()
         acg_data = geo_engine.get_astrocartography_lines(natal_inp)
         ls_data = geo_engine.get_local_space_lines(natal_inp)
-        
-        # 6. Вызываем первичный скоринг из geo_engine
+        jd_ut = get_utc_jd_from_input(natal_inp)
+        parans = geo_engine.calculate_parans(jd_ut)
+
+        # 6. Вызываем первичный скоринг из geo_engine (с учетом паранов и пораженных планет)
         raw_cities = geo_engine.calculate_city_scores_combined(
-            acg_data=acg_data, 
-            ls_data=ls_data, 
-            cities=cities, 
-            birth_lat=float(natal_inp.lat), 
-            birth_lon=float(natal_inp.lon), 
-            goal_key=goal_key
+            acg_data=acg_data,
+            ls_data=ls_data,
+            cities=cities,
+            birth_lat=float(natal_inp.lat),
+            birth_lon=float(natal_inp.lon),
+            goal_key=goal_key,
+            parans=parans,
+            afflicted_planets=afflicted_planets,
         )
-        
+
         # 7. Применяем Safety Check: фильтруем аспекты пораженных планет и пересчитываем баллы
         safe_cities = []
         for city in raw_cities:
             safe_aspects = [asp for asp in city.get("aspects", []) if asp["planet"] not in afflicted_planets]
-            
+
             if not safe_aspects:
-                continue 
-                
-            new_total_score = sum(asp["score"] for asp in safe_aspects)
-            
+                continue
+
+            new_total_score = float(sum(asp["score"] for asp in safe_aspects))
+
             has_acg = any(a["type"] != "ls" for a in safe_aspects)
             has_ls = any(a["type"] == "ls" for a in safe_aspects)
-            is_crossing = has_acg and has_ls
-            
-            if is_crossing:
-                new_total_score = int(new_total_score * 1.2)
-                
+            acg_ls_crossing = has_acg and has_ls
+
+            if acg_ls_crossing:
+                new_total_score *= 1.2
+
+            city_parans = city.get("parans") or []
+            best_harmonious_strength = max(
+                (p.get("strength", 0.0) for p in city_parans if p.get("tone") == "harmonious"),
+                default=0.0,
+            )
+            if best_harmonious_strength > 0:
+                new_total_score *= (1.0 + 0.15 * best_harmonious_strength)
+
             city["aspects"] = safe_aspects
-            city["total_score"] = new_total_score
-            city["is_crossing"] = is_crossing
-            
-            if new_total_score > 0:
+            city["total_score"] = int(round(new_total_score))
+            city["is_crossing"] = acg_ls_crossing
+            city["acg_ls_crossing"] = acg_ls_crossing
+
+            if city["total_score"] > 0:
                 safe_cities.append(city)
-                
+
         # 8. Сортируем города по убыванию нового чистого балла и берем Топ-N
         safe_cities.sort(key=lambda x: x.get("total_score", 0), reverse=True)
         top_cities = safe_cities[:top_n]
-        
+
+        # Предупреждения по напряженным паранам в Топ-N
+        for city in top_cities:
+            for p in city.get("parans") or []:
+                if p.get("tone") == "challenging":
+                    warn_msg = (
+                        f"Paran {p['p1']} {p['angle1']} x {p['p2']} {p['angle2']} "
+                        f"near {city['name']} ({p['delta_km']} km) involves a challenging planet for {goal_key}."
+                    )
+                    if warn_msg not in safety_warnings:
+                        safety_warnings.append(warn_msg)
+
         return {
             "meta": {
                 "type": "best_cities_search",
@@ -1441,7 +1466,9 @@ class KerykeionEngine:
                 "goal_name": profile.get("name", ""),
                 "target_person": natal_inp.name,
                 "safety_warnings": safety_warnings,
-                "country_filters": country_codes
+                "safety_filtered": len(afflicted_planets) > 0,
+                "total_matching_cities": len(safe_cities),
+                "country_filters": country_codes,
             },
-            "top_cities": top_cities
+            "top_cities": top_cities,
         }

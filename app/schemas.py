@@ -49,6 +49,7 @@ class HoraryRequest(BaseModel):
     lon: float
     question: str
     dt_utc: str
+    house_system: Optional[str] = "R"
 
 class SolarReturnRequest(BaseModel):
     user_data: NatalChartRequest = Field(..., description="Данные рождения (Усинск)")
@@ -117,7 +118,7 @@ class RectificationRequest(BaseModel):
 
 class SearchBestCitiesRequest(BaseModel):
     person: NatalChartRequest = Field(..., description="Базовые данные натальной карты")
-    goal_key: Optional[str] = Field("career_and_business", description="Ключ цели (love_and_marriage, career_and_business, relocation_and_home, education_and_spirituality, health_and_vitality, wealth_and_money)")
+    goal_key: Optional[str] = Field("career_and_business", description="Ключ цели (love_and_marriage, career_and_business, relocation_and_home, education_and_spirituality, health_and_vitality, wealth_and_money, travel_and_adventure)")
     top_n: Optional[int] = Field(5, description="Количество лучших городов")
     country_codes: Optional[List[str]] = Field(None, description="Список ISO кодов стран для фильтрации (например ['RU', 'US'])")
 
