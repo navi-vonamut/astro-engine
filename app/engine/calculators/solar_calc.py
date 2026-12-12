@@ -1,28 +1,11 @@
 import swisseph as swe
 import datetime
 from app.engine.core.models import BirthInput
-from app.engine.core.utils import parse_ymd, parse_hm
+from app.engine.core.utils import parse_ymd, parse_hm, get_utc_jd_from_input, resolve_tz_offset_hours
 
 def get_utc_jd(inp: BirthInput) -> float:
-    """Превращает вводные данные в Julian Day (UTC)"""
-    y, m, d = parse_ymd(inp.date)
-    hh, mm = parse_hm(inp.time)
-    
-    offset_hours = 0.0
-    try:
-        val = str(inp.tz).replace("+", "")
-        if ":" in val:
-            parts = val.split(":")
-            sign = -1 if "-" in str(inp.tz) else 1
-            offset_hours = sign * (float(parts[0]) + float(parts[1])/60.0)
-        else:
-            offset_hours = float(val)
-    except:
-        offset_hours = 0.0
-
-    # Конвертируем локальное время в UTC
-    utc_hour = hh + (mm / 60.0) - offset_hours
-    return swe.julday(y, m, d, utc_hour)
+    """Превращает вводные данные в Julian Day (UTC) (поддерживает и IANA, и фиксированный UTC-оффсет)."""
+    return get_utc_jd_from_input(inp)
 
 def find_exact_solar_return_jd(natal_jd_utc: float, year: int, precession_corrected: bool = False) -> float:
     """Ищет точный момент возвращения Солнца (классический или прецессионный)"""
@@ -72,18 +55,8 @@ def calculate_solar_return_input(natal_inp: BirthInput, year: int, loc_lat: floa
     
     y, m, d, h_decimal_utc = swe.revjul(solar_jd_utc)
     
-    # 3. Считаем локальное время для НОВОГО места
-    offset = 0.0
-    try:
-        val = str(loc_tz).replace("+", "")
-        if ":" in val:
-            parts = val.split(":")
-            sign = -1 if "-" in str(loc_tz) else 1
-            offset = sign * (float(parts[0]) + float(parts[1])/60.0)
-        else:
-            offset = float(val)
-    except:
-        pass
+    # 3. Считаем локальное время для НОВОГО места (поддерживаем IANA и фиксированные оффсеты)
+    offset = resolve_tz_offset_hours(str(loc_tz or ""), y, m, d, int(h_decimal_utc % 24), 0)
         
     h_decimal_local = h_decimal_utc + offset
     

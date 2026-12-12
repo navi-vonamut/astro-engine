@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 import math
 
@@ -7,7 +8,7 @@ from kerykeion.chart_data_factory import ChartDataFactory
 import swisseph as swe
 
 from app.engine.core.models import BirthInput
-from app.engine.core.utils import norm_date, tz_to_pytz, parse_ymd, parse_hm
+from app.engine.core.utils import norm_date, tz_to_pytz, parse_ymd, parse_hm, parse_fixed_tz_offset_hours
 from app.engine.render.svg_builder import build_natal_svg
 from app.engine.core.utils import get_house_for_degree
 
@@ -23,7 +24,10 @@ from app.engine.calculators.progression_calc import calculate_progressed_input
 from app.engine.calculators.directions_calc import (
     calculate_direction_arc, calculate_directed_chart, calculate_directional_aspects
 )
-from app.engine.calculators.rectification_calc import calculate_rectification
+from app.engine.calculators.rectification_calc import (
+    calculate_rectification,
+    verify_rectification_minutes,
+)
 from app.engine.calculators.electional_calc import generate_daily_inputs, analyze_electional_day
 from app.engine.calculators.aspects_calc import calculate_natal_aspects
 from app.engine.analyzers.scoring import get_compensatory_data
@@ -64,6 +68,13 @@ NON_RETRO_OBJECTS = {
     "Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli"
 }
 
+# Реальные планеты, для которых рассчитывается статус Казими / Сожжение / Под лучами Солнца
+# (исключены само Солнце, фиктивные точки Лилит/Селена/Узлы, Хирон, Вертекс, Фортуна и углы карты)
+SOLAR_CONDITION_PLANETS = {
+    "Moon", "Mercury", "Venus", "Mars", "Jupiter",
+    "Saturn", "Uranus", "Neptune", "Pluto"
+}
+
 class KerykeionEngine:
     def __init__(self):
         # 🔥 Жестко указываем путь к системной папке с эфемеридами,
@@ -92,12 +103,24 @@ class KerykeionEngine:
         y, m, d = parse_ymd(inp.date)
         hh, mm = parse_hm(inp.time)
         hs_config = determine_house_system(latitude=float(inp.lat), preferred_system=inp.house_system)
-        effective_h_sys = hs_config.house_system_code
-        subj = AstrologicalSubjectFactory.from_birth_data(
-            name=inp.name, year=y, month=m, day=d, hour=hh, minute=mm,
-            lng=float(inp.lon), lat=float(inp.lat),
-            tz_str=tz_to_pytz(str(inp.tz)), houses_system_identifier=effective_h_sys, online=False,
-        )
+        effective_h_sys = "A" if hs_config.house_system_code == "E" else hs_config.house_system_code
+        fixed_offset = parse_fixed_tz_offset_hours(str(inp.tz or ""))
+        if fixed_offset is not None:
+            local_dt = datetime(y, m, d, hh, mm, 0)
+            utc_dt = local_dt - timedelta(minutes=int(round(fixed_offset * 60)))
+            subj = AstrologicalSubjectFactory.from_birth_data(
+                name=inp.name,
+                year=utc_dt.year, month=utc_dt.month, day=utc_dt.day,
+                hour=utc_dt.hour, minute=utc_dt.minute,
+                lng=float(inp.lon), lat=float(inp.lat),
+                tz_str="UTC", houses_system_identifier=effective_h_sys, online=False,
+            )
+        else:
+            subj = AstrologicalSubjectFactory.from_birth_data(
+                name=inp.name, year=y, month=m, day=d, hour=hh, minute=mm,
+                lng=float(inp.lon), lat=float(inp.lat),
+                tz_str=tz_to_pytz(str(inp.tz)), houses_system_identifier=effective_h_sys, online=False,
+            )
         swe.set_ephe_path('/usr/share/swisseph')
         return subj
     
@@ -188,9 +211,40 @@ class KerykeionEngine:
         return None
 
     def _is_combust(self, planet_abs_pos: float, sun_abs_pos: float) -> bool:
-        diff = abs(planet_abs_pos - sun_abs_pos)
-        if diff > 180: diff = 360 - diff
-        return diff < 8.5
+        diff = abs((float(planet_abs_pos) - float(sun_abs_pos) + 180.0) % 360.0 - 180.0)
+        return 0.283 < diff <= 8.5
+
+    def _apply_solar_status(self, planets_list: List[Dict[str, Any]]) -> None:
+        """
+        Рассчитывает солнечные условия (Казими / Сожжение / Под лучами) строго по
+        кратчайшей дуге эклиптической долготы (0..360°) и только для реальных планет.
+        """
+        sun = next((p for p in planets_list if isinstance(p, dict) and p.get("name") == "Sun"), None)
+        sun_pos = sun.get("abs_pos") if sun else None
+
+        for p in planets_list:
+            if not isinstance(p, dict):
+                continue
+            p["is_combust"] = False
+            p["is_cazimi"] = False
+            p["is_under_beams"] = False
+            p["solar_status"] = None
+
+            p_name = p.get("name")
+            p_pos = p.get("abs_pos")
+            if p_name not in SOLAR_CONDITION_PLANETS or sun_pos is None or p_pos is None:
+                continue
+
+            diff = abs((float(p_pos) - float(sun_pos) + 180.0) % 360.0 - 180.0)
+            if diff <= 0.283:
+                p["is_cazimi"] = True
+                p["solar_status"] = "cazimi"
+            elif diff <= 8.5:
+                p["is_combust"] = True
+                p["solar_status"] = "combust"
+            elif diff <= 17.0:
+                p["is_under_beams"] = True
+                p["solar_status"] = "under_beams"
 
     def _get_aspect_state(self, t_pos: float, t_speed: float, n_pos: float, aspect_angle: float) -> str:
         def get_orb(p1, p2):
@@ -437,21 +491,34 @@ class KerykeionEngine:
         except Exception as e:
             print(f"[ENGINE ERROR] Ошибка расчета фиктивных точек: {e}")
 
-        # 🔥 ВСТАВЛЯЕМ УГЛЫ КАРТЫ ОБРАТНО
+        # 🔥 ВСТАВЛЯЕМ УГЛЫ КАРТЫ ОБРАТНО (используем истинную меридианную долготу MC/IC из Swiss Ephemeris,
+        # критично для Equal и Whole Sign, где X дом не совпадает с астрономическим MC)
+        true_mc_abs: Optional[float] = None
+        true_asc_abs: Optional[float] = None
+        try:
+            _, ascmc_true = swe.houses(subject.julian_day, float(inp.lat), float(inp.lon), b"E")
+            if len(ascmc_true) >= 2:
+                true_asc_abs = float(ascmc_true[0]) % 360.0
+                true_mc_abs = float(ascmc_true[1]) % 360.0
+        except Exception:
+            pass
+
         angles = [
-            ("Ascendant", getattr(subject, "first_house", None)),
-            ("Descendant", getattr(subject, "seventh_house", None)),
-            ("Medium_Coeli", getattr(subject, "tenth_house", None)),
-            ("Imum_Coeli", getattr(subject, "fourth_house", None))
+            ("Ascendant", getattr(subject, "first_house", None), true_asc_abs),
+            ("Descendant", getattr(subject, "seventh_house", None), (true_asc_abs + 180.0) % 360.0 if true_asc_abs is not None else None),
+            ("Medium_Coeli", getattr(subject, "tenth_house", None), true_mc_abs),
+            ("Imum_Coeli", getattr(subject, "fourth_house", None), (true_mc_abs + 180.0) % 360.0 if true_mc_abs is not None else None),
         ]
-        for ang_name, ang_obj in angles:
-            if ang_obj:
+        for ang_name, ang_obj, exact_abs in angles:
+            if ang_obj is not None or exact_abs is not None:
+                ang_abs = exact_abs if exact_abs is not None else float(getattr(ang_obj, "abs_pos", 0.0)) % 360.0
+                ang_sign_id = int(ang_abs // 30) % 12
                 planets_list.append({
                     "name": ang_name,
-                    "sign": getattr(ang_obj, "sign", ""),
-                    "sign_id": getattr(ang_obj, "sign_num", 0),
-                    "degree": getattr(ang_obj, "position", 0.0),
-                    "abs_pos": getattr(ang_obj, "abs_pos", 0.0),
+                    "sign": SIGNS_SHORT[ang_sign_id],
+                    "sign_id": ang_sign_id,
+                    "degree": ang_abs % 30.0,
+                    "abs_pos": ang_abs,
                     "house": None, "is_retro": False, "speed": 0.0, "is_stationary": False
                 })
 
@@ -482,6 +549,9 @@ class KerykeionEngine:
         # 🔥 ПРИМЕНЯЕМ СИСТЕМУ КООРДИНАТ / АЙАНАМШУ (Tropical, Sidereal, RA, Draconic, Spring Equinox)
         if inp.coord_system:
             self._apply_coord_system(planets_list, houses_list, subject, inp.coord_system)
+
+        # Рассчитываем статусы Казими / Сожжение / Под лучами по актуальным abs_pos (0..360°)
+        self._apply_solar_status(planets_list)
 
         # 🔥 АСПЕКТЫ И ПЛАНЕТНЫЙ ПАРСИНГ
         chart_dump["planets"] = planets_list
@@ -1084,29 +1154,11 @@ class KerykeionEngine:
 
         from app.engine.calculators.dignities_calc import get_essential_dignities
         
+        self._apply_solar_status(chart["planets"])
         enriched_planets = []
-        immune_to_combust = {
-            "Sun", "True_North_Lunar_Node", "Mean_North_Lunar_Node", 
-            "True_South_Lunar_Node", "Mean_South_Lunar_Node", 
-            "Lilith", "Mean_Lilith", "Selena", "Vertex", "Fortune"
-        }
 
         for p in chart["planets"]:
-            p["is_combust"] = False
-            p["is_cazimi"] = False
             p["in_via_combusta"] = False
-            
-            # --- Существующий код сожжения ---
-            if p["name"] not in immune_to_combust:
-                diff = abs(p["abs_pos"] - sun_pos)
-                if diff > 180: 
-                    diff = 360 - diff
-                
-                if diff <= 0.28:
-                    p["is_cazimi"] = True    
-                elif diff <= 8.5:
-                    p["is_combust"] = True   
-
             if 195.0 <= p["abs_pos"] <= 225.0:
                 p["in_via_combusta"] = True
                 
@@ -1334,6 +1386,51 @@ class KerykeionEngine:
             start_time=start_time, # 🔥 Прокидываем в калькулятор
             end_time=end_time      # 🔥 Прокидываем в калькулятор
         )
+
+    def verify_rectification(
+        self,
+        natal_inp: BirthInput,
+        candidate_times: List[str],
+        events: List[Dict[str, Any]],
+        mode: str = "symbolic",
+        max_orb: float = 1.0,
+        include_natal_chart: bool = False,
+    ) -> Dict[str, Any]:
+        noon_inp = BirthInput(
+            name=natal_inp.name,
+            date=natal_inp.date,
+            time="12:00:00",
+            tz=natal_inp.tz,
+            lat=natal_inp.lat,
+            lon=natal_inp.lon,
+            house_system=natal_inp.house_system,
+            node_type=natal_inp.node_type,
+        )
+        base_chart = self.natal(noon_inp, lite=True)
+        result = verify_rectification_minutes(
+            natal_inp=natal_inp,
+            natal_planets=base_chart["planets"],
+            candidate_times=candidate_times,
+            events=events,
+            mode=mode,
+            max_orb=max_orb,
+        )
+        if include_natal_chart and candidate_times:
+            effective_hs = (result.get("meta") or {}).get("house_system_used") or natal_inp.house_system
+            target_t = str(candidate_times[0] or "12:00").strip()
+            t_full = f"{target_t}:00" if len(target_t) == 5 else target_t
+            target_inp = BirthInput(
+                name=natal_inp.name,
+                date=natal_inp.date,
+                time=t_full,
+                tz=natal_inp.tz,
+                lat=natal_inp.lat,
+                lon=natal_inp.lon,
+                house_system=effective_hs,
+                node_type=natal_inp.node_type,
+            )
+            result["natal_chart"] = self.natal(target_inp, lite=False)
+        return result
 
     # === ГЛАВНЫЙ МЕТОД ПОИСКА ЛУЧШИХ ГОРОДОВ (ASTRO-RELOCATION) ===
     def search_best_cities(self, natal_inp: BirthInput, goal_key: str = "career_and_business", top_n: int = 5, country_codes: Optional[List[str]] = None) -> Dict[str, Any]:

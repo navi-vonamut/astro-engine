@@ -1,10 +1,12 @@
 import re
 import time
 from datetime import datetime
+from typing import Optional
 import pytz
 import swisseph as swe
 
-_OFFSET_RE = re.compile(r"^(?:UTC|GMT)?\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$", re.IGNORECASE)
+_OFFSET_RE = re.compile(r"^(?:UTC|GMT)?\s*([+-])\s*(\d{1,2})(?::(\d{2})|\.(\d{1,2}))?$", re.IGNORECASE)
+_BARE_FLOAT_RE = re.compile(r"^[+-]?\d{1,2}(?:\.\d+)?$")
 
 def norm_date(s: str) -> str:
     """Приводит дату к стандарту YYYY-MM-DD"""
@@ -76,42 +78,74 @@ def measure_time(func):
         return result
     return wrapper
 
-def get_utc_jd_from_input(inp) -> float:
-    """Универсальный расчет Юлианского дня (UTC) из BirthInput с учетом таймзоны."""
-    try:
-        date_str = inp.date.replace('/', '-')
-        if '-' in date_str:
-            parts = date_str.split('-')
-            y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
-        else:
-            dt_obj = datetime.strptime(date_str, "%Y-%m-%d")
-            y, m, d = dt_obj.year, dt_obj.month, dt_obj.day
-    except:
-         dt_obj = datetime.strptime(inp.date, "%Y-%m-%d")
-         y, m, d = dt_obj.year, dt_obj.month, dt_obj.day
+def parse_fixed_tz_offset_hours(tz_str: str) -> Optional[float]:
+    """
+    Если tz_str задан как фиксированный UTC-оффсет ('+03:00', '+05:30', 'UTC+3', '3.0', '5.5'),
+    возвращает число часов смещения; для IANA-таймзон ('Europe/Moscow') возвращает None.
+    """
+    tz = (tz_str or "").strip()
+    if not tz:
+        return None
+    if "/" in tz and not tz.startswith(("+", "-")):
+        return None
+    if tz.upper() in ("UTC", "GMT", "Z"):
+        return 0.0
+    m = _OFFSET_RE.match(tz)
+    if m:
+        sign = -1.0 if m.group(1) == "-" else 1.0
+        hh = int(m.group(2))
+        if m.group(3):
+            mm = int(m.group(3))
+            return round(sign * (hh + mm / 60.0), 4)
+        if m.group(4):
+            return round(sign * float(f"{hh}.{m.group(4)}"), 4)
+        return float(sign * hh)
+    if _BARE_FLOAT_RE.match(tz):
+        try:
+            val = float(tz)
+            if -12.0 <= val <= 14.0:
+                return round(val, 4)
+        except ValueError:
+            pass
+    return None
 
-    try:
-        t_parts = inp.time.split(':')
-        h = int(t_parts[0])
-        mn = int(t_parts[1])
-        s = float(t_parts[2]) if len(t_parts) > 2 else 0.0
-    except:
-        h, mn, s = 12, 0, 0
 
-    offset_hours = 0.0
-    tz_str = inp.tz
-    try:
-        if tz_str:
-            tz = pytz.timezone(tz_str)
-            dt_local = datetime(y, m, d, h, mn, int(s))
+def resolve_tz_offset_hours(tz_str: str, y: int, m: int, d: int, hh: int = 12, mm: int = 0) -> float:
+    """
+    Универсальное определение сдвига часов от UTC для заданной даты/времени:
+    поддерживает как фиксированные оффсеты ('+03:00', '+05:30', 'UTC+3', '5.5'),
+    так и исторические IANA-зоны ('Europe/Moscow').
+    """
+    fixed = parse_fixed_tz_offset_hours(tz_str)
+    if fixed is not None:
+        return fixed
+    if tz_str:
+        try:
+            tz = pytz.timezone(str(tz_str).strip())
+            dt_local = datetime(y, m, d, hh, mm, 0)
             dt_aware = tz.localize(dt_local)
             offset_duration = dt_aware.utcoffset()
-            offset_hours = offset_duration.total_seconds() / 3600.0
-    except Exception as e:
-        print(f"⚠️ Timezone Error ({tz_str}): {e}. Using UTC.")
-        offset_hours = 0.0
+            if offset_duration is not None:
+                return round(offset_duration.total_seconds() / 3600.0, 4)
+        except Exception as e:
+            print(f"⚠️ Timezone Error ({tz_str}): {e}. Using UTC.")
+    return 0.0
 
+
+def get_utc_jd_from_input(inp) -> float:
+    """Универсальный расчет Юлианского дня (UTC) из BirthInput с учетом IANA и фиксированного UTC-оффсета."""
+    y, m, d = parse_ymd(inp.date)
+
+    try:
+        t_parts = str(inp.time or "12:00").split(':')
+        h = int(t_parts[0])
+        mn = int(t_parts[1]) if len(t_parts) > 1 else 0
+        s = float(t_parts[2]) if len(t_parts) > 2 else 0.0
+    except Exception:
+        h, mn, s = 12, 0, 0.0
+
+    offset_hours = resolve_tz_offset_hours(str(getattr(inp, "tz", "") or ""), y, m, d, h, mn)
     hour_decimal_local = h + (mn / 60.0) + (s / 3600.0)
     hour_decimal_utc = hour_decimal_local - offset_hours
-    
+
     return swe.julday(y, m, d, hour_decimal_utc)

@@ -110,10 +110,19 @@ class RectificationRequest(BaseModel):
     person: NatalChartRequest = Field(..., description="Base natal data. Time is ignored as it will be calculated (fallback to English)")
     events: List[LifeEvent] = Field(..., description="List of significant life events for matching (fallback to English)")
     mode: Optional[str] = Field("symbolic", description="Direction mode, 'symbolic' by default (fallback to English)")
-    max_orb: Optional[float] = Field(0.5, description="Maximum allowed orb for aspect matching")
+    max_orb: Optional[float] = Field(1.0, description="Maximum allowed orb for aspect matching")
     start_time: Optional[str] = Field("00:00", description="Start of search window HH:MM")
     end_time: Optional[str] = Field("23:59", description="End of search window HH:MM")
     ai_signatures: Optional[dict] = Field(None, description="AI-generated event signatures (optional)")
+
+
+class RectificationVerifyRequest(BaseModel):
+    person: NatalChartRequest = Field(..., description="Base natal data")
+    candidate_times: List[str] = Field(..., description="Candidate times in HH:MM format (1..10)")
+    events: List[LifeEvent] = Field(..., description="Events to evaluate at candidate minutes")
+    mode: Optional[str] = Field("symbolic", description="Direction mode: 'symbolic' or 'solar_arc'")
+    max_orb: Optional[float] = Field(1.0, description="Maximum allowed orb for aspect matching")
+    include_natal_chart: Optional[bool] = Field(False, description="Include full natal wheel data for the first candidate")
 
 
 class SearchBestCitiesRequest(BaseModel):

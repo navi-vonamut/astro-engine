@@ -4,7 +4,7 @@ from typing import Dict, List, Any, Tuple
 from app.engine.core.models import BirthInput
 from app.engine.calculators.solar_calc import get_utc_jd
 from app.engine.core.constants import SIGNS_SHORT
-from app.engine.core.utils import get_house_for_degree
+from app.engine.core.utils import get_house_for_degree, get_utc_jd_from_input
 
 # Аспекты для дирекций
 DIRECTION_ASPECT_ANGLES = {
@@ -28,19 +28,28 @@ def calculate_direction_arc(natal_inp: BirthInput, target_date: str, mode: str =
     Рассчитывает дугу дирекции в градусах и возраст пользователя в годах.
     mode: 'symbolic' (1° = 1 год) или 'solar_arc' (дуга движения Солнца).
     """
-    natal_jd_utc = get_utc_jd(natal_inp)
+    natal_jd_utc = (
+        get_utc_jd_from_input(natal_inp)
+        if (natal_inp.tz and "/" in str(natal_inp.tz))
+        else get_utc_jd(natal_inp)
+    )
     
     y_t, m_t, d_t = map(int, target_date.split('-'))
     target_jd_utc = swe.julday(y_t, m_t, d_t, 12.0)
     
     TROPICAL_YEAR = 365.242199
     age_in_years = (target_jd_utc - natal_jd_utc) / TROPICAL_YEAR
-    
+
     if mode == "solar_arc":
-        # Вычисляем прохождение Солнца
-        sun_natal, _ = swe.calc_ut(natal_jd_utc, swe.SUN)
-        sun_target, _ = swe.calc_ut(target_jd_utc, swe.SUN)
-        arc_degrees = (sun_target[0] - sun_natal[0]) % 360.0
+        # Вторичная прогрессия Солнца: 1 день после рождения = 1 тропический год жизни
+        progressed_jd_utc = natal_jd_utc + age_in_years
+        sun_natal = float(swe.calc_ut(natal_jd_utc, swe.SUN)[0][0]) % 360.0
+        sun_prog = float(swe.calc_ut(progressed_jd_utc, swe.SUN)[0][0]) % 360.0
+        raw_diff = (sun_prog - sun_natal) % 360.0
+        # Учитываем знак при датах до рождения и полные обороты для возрастов > 360 лет без скачка на 360°
+        expected_deg = age_in_years * (360.0 / TROPICAL_YEAR)
+        full_cycles = round((expected_deg - raw_diff) / 360.0)
+        arc_degrees = raw_diff + 360.0 * full_cycles
     else:
         # Символические дирекции: 1° = 1 тропический год
         arc_degrees = age_in_years

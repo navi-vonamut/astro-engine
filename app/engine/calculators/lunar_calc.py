@@ -1,7 +1,7 @@
 import swisseph as swe
 import datetime
 from app.engine.core.models import BirthInput
-from app.engine.core.utils import parse_ymd
+from app.engine.core.utils import parse_ymd, resolve_tz_offset_hours
 # Импортируем вашу функцию из Соляра, чтобы не дублировать код
 from app.engine.calculators.solar_calc import get_utc_jd
 
@@ -48,18 +48,8 @@ def calculate_lunar_return_input(natal_inp: BirthInput, target_date: str, loc_la
     # Конвертируем в дату/время UTC
     y_l, m_l, d_l, h_decimal_utc = swe.revjul(lunar_jd_utc)
     
-    # Считаем локальное время для НОВОГО места
-    offset = 0.0
-    try:
-        val = str(loc_tz).replace("+", "")
-        if ":" in val:
-            parts = val.split(":")
-            sign = -1 if "-" in str(loc_tz) else 1
-            offset = sign * (float(parts[0]) + float(parts[1])/60.0)
-        else:
-            offset = float(val)
-    except:
-        pass
+    # Считаем локальное время для НОВОГО места (поддерживаем IANA и фиксированные оффсеты)
+    offset = resolve_tz_offset_hours(str(loc_tz or ""), y_l, m_l, d_l, int(h_decimal_utc % 24), 0)
         
     h_decimal_local = h_decimal_utc + offset
     
