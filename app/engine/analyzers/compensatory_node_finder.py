@@ -164,10 +164,13 @@ class CompensatoryPattern(BaseModel):
     tiers: List[int] = Field(default_factory=list)
     has_higher_vibrations: bool = False
     transpersonal_planet: str = ""
+    is_core_planetary: bool = False
     model_config = ConfigDict(extra="ignore")
 
     @model_validator(mode="after")
     def compute_ascension_tiers(self) -> CompensatoryPattern:
+        core_10 = {"Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"}
+        self.is_core_planetary = bool(self.nodes) and all(n in core_10 for n in self.nodes)
         p_name = self.pattern_name.lower()
         if p_name == "yod":
             aff_planet = self.apex_planet or self.lightning_rod_planet or (self.nodes[0] if self.nodes else "")
@@ -724,6 +727,8 @@ class CompensatoryNodeFinder:
                                     )
                                 )
                             )
+
+        found_patterns.sort(key=lambda p: (bool(p.is_core_planetary), len(p.nodes)), reverse=True)
 
         by_cat: Dict[str, List[CompensatoryPattern]] = {
             CATEGORY_EPIC_ARTIFACTS: [],

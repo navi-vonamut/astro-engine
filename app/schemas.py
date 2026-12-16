@@ -24,12 +24,15 @@ class DailyPredictionRequest(BaseModel):
     lat: float
     lon: float
     target_date: str = Field(..., description="YYYY-MM-DD or YYYY/MM/DD")
+    house_system: Optional[str] = "P"
+    node_type: Optional[str] = "true"
     extra_house_grids: Optional[Dict[str, List[Dict[str, Any]]]] = None
 
 
 class SynastryRequest(BaseModel):
     person1: NatalChartRequest
     person2: NatalChartRequest
+    relation_kind: Optional[str] = "love"
 
 
 class Transit(BaseModel):
@@ -76,6 +79,7 @@ class ElectionalRequest(BaseModel):
     lon: float
     tz: str
     category: Optional[str] = Field("business", description="Категория подбора даты")
+    natal_data: Optional[Dict[str, Any]] = Field(None, description="Опциональные натальные данные пользователя")
 
 class RelocationRequest(NatalChartRequest):
     target_lat: float
@@ -94,6 +98,9 @@ class ContentHoroscopeRequest(BaseModel):
     sign: str = Field(..., description="Короткое имя знака (Ari, Tau, Gem, Can, Leo, Vir, Lib, Sco, Sag, Cap, Aqu, Pis)")
     start_date: str = Field(..., description="Начало периода прогноза (YYYY-MM-DD)")
     end_date: str = Field(..., description="Конец периода прогноза (YYYY-MM-DD)")
+
+class SkyWeatherRequest(BaseModel):
+    date: str = Field(..., description="Целевая дата астропогоды дня в формате YYYY-MM-DD")
 
 class DirectionsRequest(BaseModel):
     person: NatalChartRequest = Field(..., description="Данные рождения")

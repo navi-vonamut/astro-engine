@@ -4,7 +4,7 @@ from typing import Dict, List, Any
 import math
 
 # Импортируем ваши константы
-from app.engine.core.constants import SIGNS_SHORT, SWISSEPH_OBJECTS, ASPECT_RULES
+from app.engine.core.constants import SIGNS_SHORT, SIGNS_FULL, SWISSEPH_OBJECTS, ASPECT_RULES
 
 # Маппинг знаков в их порядковый номер (0-11)
 SIGN_TO_ID = {sign: i for i, sign in enumerate(SIGNS_SHORT)}
@@ -347,4 +347,307 @@ def generate_lunar_calendar(start_date: str, end_date: str) -> Dict[str, Any]:
         },
         "daily_lunar_calendar": daily_info,
         "void_of_course_periods": voc_periods
+    }
+
+
+def _moon_phase_code(diff_deg: float) -> str:
+    d = diff_deg % 360.0
+    if d < 18.0 or d >= 342.0:
+        return "new"
+    if d < 72.0:
+        return "waxing_crescent"
+    if d < 108.0:
+        return "first_quarter"
+    if d < 162.0:
+        return "waxing_gibbous"
+    if d < 198.0:
+        return "full"
+    if d < 252.0:
+        return "waning_gibbous"
+    if d < 288.0:
+        return "last_quarter"
+    return "waning_crescent"
+
+
+def generate_sky_weather(target_date: str) -> Dict[str, Any]:
+    """
+    Быстрый (< 5 мс) расчёт «Астропогоды дня» и 12 детерминированных индексов знаков
+    строго на прямом Swiss Ephemeris (без LLM).
+    """
+    dt = datetime.datetime.strptime(target_date, "%Y-%m-%d")
+    prev_dt = dt - datetime.timedelta(days=1)
+
+    jd_noon = swe.julday(dt.year, dt.month, dt.day, 12.0)
+    jd_prev = swe.julday(prev_dt.year, prev_dt.month, prev_dt.day, 12.0)
+
+    CORE_PLANETS = [
+        "Sun", "Moon", "Mercury", "Venus", "Mars",
+        "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"
+    ]
+    RETRO_CANDIDATES = CORE_PLANETS[2:]  # Mercury..Pluto
+    OUTER_PLANETS = {"Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"}
+
+    positions: Dict[str, Dict[str, Any]] = {}
+    prev_positions: Dict[str, Dict[str, Any]] = {}
+
+    for p_name in CORE_PLANETS:
+        pid = SWISSEPH_OBJECTS[p_name]
+        res = swe.calc_ut(jd_noon, pid, swe.FLG_SWIEPH | swe.FLG_SPEED)
+        lon = float(res[0][0]) % 360.0
+        speed = float(res[0][3])
+        sign_id = int(lon // 30) % 12
+        positions[p_name] = {
+            "lon": lon,
+            "speed": speed,
+            "sign_id": sign_id,
+            "sign": SIGNS_FULL[sign_id],
+            "sign_short": SIGNS_SHORT[sign_id],
+            "degree": round(lon % 30.0, 2),
+            "is_retro": speed < 0,
+        }
+
+        res_p = swe.calc_ut(jd_prev, pid, swe.FLG_SWIEPH | swe.FLG_SPEED)
+        lon_p = float(res_p[0][0]) % 360.0
+        speed_p = float(res_p[0][3])
+        prev_positions[p_name] = {
+            "sign_id": int(lon_p // 30) % 12,
+            "is_retro": speed_p < 0,
+        }
+
+    # 1. Луна сегодня + фаза + Луна без курса (пересекающая target_date UTC)
+    moon_lon = positions["Moon"]["lon"]
+    sun_lon = positions["Sun"]["lon"]
+    elongation = (moon_lon - sun_lon) % 360.0
+    illumination_percent = round((1.0 - math.cos(math.radians(elongation))) / 2.0 * 100.0, 1)
+    lunar_day = get_lunar_day(moon_lon, sun_lon)
+    phase_code = _moon_phase_code(elongation)
+
+    day_start_str = f"{target_date}T00:00:00"
+    day_end_str = f"{target_date}T23:59:59"
+    scan_curr = dt - datetime.timedelta(hours=18)
+    scan_end = dt + datetime.timedelta(hours=42)
+    jd_scan = swe.julday(scan_curr.year, scan_curr.month, scan_curr.day, scan_curr.hour + scan_curr.minute / 60.0)
+    prev_m_sign = int((swe.calc_ut(jd_scan, SWISSEPH_OBJECTS["Moon"])[0][0] % 360.0) // 30) % 12
+
+    voc_periods: List[Dict[str, Any]] = []
+    while scan_curr <= scan_end:
+        scan_curr += datetime.timedelta(minutes=15)
+        jd_scan = swe.julday(scan_curr.year, scan_curr.month, scan_curr.day, scan_curr.hour + scan_curr.minute / 60.0)
+        m_lon = swe.calc_ut(jd_scan, SWISSEPH_OBJECTS["Moon"])[0][0] % 360.0
+        m_sign = int(m_lon // 30) % 12
+        if m_sign != prev_m_sign:
+            voc_data = find_voc_start(scan_curr)
+            if voc_data:
+                v_start = voc_data["voc_start"]
+                v_end = scan_curr.strftime("%Y-%m-%dT%H:%M:%S")
+                if v_end >= day_start_str and v_start <= day_end_str:
+                    voc_periods.append({
+                        "voc_start": v_start,
+                        "voc_end": v_end,
+                        "ingress_sign": SIGNS_FULL[m_sign],
+                        "last_aspect": f"{voc_data['last_aspect']} with {voc_data['planet']}",
+                        "last_aspect_type": voc_data["last_aspect"],
+                        "last_planet": voc_data["planet"],
+                    })
+            prev_m_sign = m_sign
+
+    # 2. Ретроградные планеты + ближайшие события дня (ингрессии и станции)
+    retrograde_planets = [p for p in RETRO_CANDIDATES if positions[p]["is_retro"]]
+    ingresses_today: List[Dict[str, Any]] = []
+    stations_today: List[Dict[str, Any]] = []
+
+    for p_name in CORE_PLANETS:
+        cur_p = positions[p_name]
+        prv_p = prev_positions[p_name]
+        if cur_p["sign_id"] != prv_p["sign_id"]:
+            ingresses_today.append({
+                "planet": p_name,
+                "from_sign": SIGNS_FULL[prv_p["sign_id"]],
+                "to_sign": cur_p["sign"],
+                "to_sign_id": cur_p["sign_id"],
+            })
+        if p_name in RETRO_CANDIDATES and cur_p["is_retro"] != prv_p["is_retro"]:
+            stations_today.append({
+                "planet": p_name,
+                "direction": "retrograde" if cur_p["is_retro"] else "direct",
+                "sign": cur_p["sign"],
+            })
+
+    # 3. Топ-3 мажорных транзита неба дня (строго tier: "major", 10 основных планет)
+    aspect_candidates: List[Dict[str, Any]] = []
+    aspect_nature = {
+        0: "conjunction",
+        60: "harmonious",
+        90: "tense",
+        120: "harmonious",
+        180: "tense",
+    }
+
+    for i in range(len(CORE_PLANETS)):
+        for j in range(i + 1, len(CORE_PLANETS)):
+            p1, p2 = CORE_PLANETS[i], CORE_PLANETS[j]
+            lon1, lon2 = positions[p1]["lon"], positions[p2]["lon"]
+            dist = get_angular_distance(lon1, lon2)
+            both_outer = (p1 in OUTER_PLANETS and p2 in OUTER_PLANETS)
+            has_moon = ("Moon" in (p1, p2))
+            base_max = 4.5 if has_moon else (3.0 if both_outer else 4.2)
+
+            for angle, asp_name in MAJOR_ASPECTS.items():
+                orb = abs(dist - angle)
+                max_orb = base_max - (0.5 if angle == 60 else 0.0)
+                if orb <= max_orb:
+                    # Незначительный штраф за сверхдолгие аспекты двух высших планет, чтобы динамика дня не терялась
+                    rank_score = (orb / max_orb) + (0.38 if both_outer else 0.0)
+                    aspect_candidates.append({
+                        "p1": p1,
+                        "p2": p2,
+                        "aspect": asp_name,
+                        "angle": angle,
+                        "orb": round(orb, 2),
+                        "nature": aspect_nature[angle],
+                        "tier": "major",
+                        "p1_sign": positions[p1]["sign"],
+                        "p2_sign": positions[p2]["sign"],
+                        "_rank": rank_score,
+                    })
+
+    aspect_candidates.sort(key=lambda x: (x["_rank"], x["orb"]))
+    sky_aspects = [{k: v for k, v in item.items() if k != "_rank"} for item in aspect_candidates[:3]]
+
+    # 4. Детерминированные индексы дня для 12 знаков (чистая математика < 2 мс)
+    HOUSE_WEIGHTS = {
+        "Sun": 3.0, "Moon": 2.3, "Mars": 2.1, "Venus": 2.0,
+        "Mercury": 1.8, "Jupiter": 1.7, "Saturn": 1.5,
+        "Uranus": 1.1, "Neptune": 1.0, "Pluto": 1.0,
+    }
+    GOOD_HOUSES = {1, 5, 9, 11}
+    STEADY_HOUSES = {2, 3, 7, 10}
+    TENSE_HOUSES = {6, 8, 12}
+
+    def _house_bias(h: int) -> float:
+        if h in GOOD_HOUSES:
+            return 1.0
+        if h in STEADY_HOUSES:
+            return 0.45
+        if h == 4:
+            return 0.15
+        if h in TENSE_HOUSES:
+            return -0.75
+        return 0.0
+
+    def _angle_harmony(planet_lon: float, sign_center_deg: float) -> float:
+        d = get_angular_distance(planet_lon, sign_center_deg)
+        # Сильный резонанс около 0/60/120°, напряжение около 90/180°
+        best_pos = max(
+            math.exp(-((d / 16.0) ** 2)) * 1.15,
+            math.exp(-(((d - 60.0) / 14.0) ** 2)) * 0.75,
+            math.exp(-(((d - 120.0) / 15.0) ** 2)) * 0.95,
+        )
+        best_neg = max(
+            math.exp(-(((d - 90.0) / 14.0) ** 2)) * 0.85,
+            math.exp(-(((d - 180.0) / 15.0) ** 2)) * 0.80,
+        )
+        return best_pos - best_neg
+
+    sky_harmony = sum(
+        (1.0 if a["nature"] == "harmonious" else -0.8 if a["nature"] == "tense" else 0.35)
+        for a in sky_aspects
+    )
+    retro_career_penalty = (2.5 if "Mercury" in retrograde_planets else 0.0) + (1.5 if "Mars" in retrograde_planets else 0.0)
+    retro_love_penalty = 2.5 if "Venus" in retrograde_planets else 0.0
+
+    sign_scores: Dict[str, Dict[str, Any]] = {}
+    for sign_id in range(12):
+        sign_key = SIGNS_FULL[sign_id].lower()
+        sign_center = sign_id * 30.0 + 15.0
+
+        house_activity = {h: 0.0 for h in range(1, 13)}
+        planet_houses: Dict[str, int] = {}
+        for p_name, p_data in positions.items():
+            h = get_solar_house(p_data["sign_id"], sign_id)
+            planet_houses[p_name] = h
+            house_activity[h] += HOUSE_WEIGHTS.get(p_name, 1.0)
+
+        for ing in ingresses_today:
+            ing_h = get_solar_house(ing["to_sign_id"], sign_id)
+            house_activity[ing_h] += 2.4
+
+        house_activity[planet_houses["Moon"]] += 0.6
+        focus_house = max(range(1, 13), key=lambda h: (house_activity[h], -abs(h - planet_houses["Sun"])))
+
+        # Energy (Sun, Mars, Jupiter, Moon, Saturn)
+        raw_energy = (
+            6.5 * _house_bias(planet_houses["Sun"])
+            + 5.5 * _house_bias(planet_houses["Mars"])
+            + 4.5 * _house_bias(planet_houses["Jupiter"])
+            + 4.0 * _house_bias(planet_houses["Moon"])
+            - 2.0 * (1.0 if planet_houses["Saturn"] in {1, 6, 8, 12} else -0.4)
+            + 7.5 * _angle_harmony(positions["Sun"]["lon"], sign_center)
+            + 6.5 * _angle_harmony(positions["Moon"]["lon"], sign_center)
+            + 5.5 * _angle_harmony(positions["Mars"]["lon"], sign_center)
+            + 3.0 * _angle_harmony(positions["Jupiter"]["lon"], sign_center)
+            + 1.6 * sky_harmony
+        )
+
+        # Love (Venus, Moon, Mars, Jupiter)
+        love_house_bonus = 4.5 if planet_houses["Venus"] in {1, 5, 7, 11} else (-2.5 if planet_houses["Venus"] in {6, 8, 12} else 0.5)
+        moon_love_bonus = 3.5 if planet_houses["Moon"] in {1, 5, 7, 11} else (-2.0 if planet_houses["Moon"] in {6, 8, 12} else 0.5)
+        raw_love = (
+            love_house_bonus
+            + moon_love_bonus
+            + 3.0 * _house_bias(planet_houses["Jupiter"])
+            + 8.0 * _angle_harmony(positions["Venus"]["lon"], sign_center)
+            + 6.5 * _angle_harmony(positions["Moon"]["lon"], sign_center)
+            + 4.0 * _angle_harmony(positions["Mars"]["lon"], sign_center)
+            + 1.8 * sky_harmony
+            - retro_love_penalty
+        )
+
+        # Career & Finance (Mercury, Saturn, Jupiter, Sun, Mars)
+        career_house_bonus = (
+            (5.0 if planet_houses["Sun"] in {1, 2, 10, 11} else 0.0)
+            + (4.5 if planet_houses["Mercury"] in {1, 2, 3, 6, 10, 11} else -1.5)
+            + (4.5 if planet_houses["Jupiter"] in {1, 2, 6, 10, 11} else 0.0)
+            + (3.0 if planet_houses["Saturn"] in {2, 10, 11} else (-3.0 if planet_houses["Saturn"] in {6, 8, 12} else 0.5))
+        )
+        raw_career = (
+            career_house_bonus
+            + 7.0 * _angle_harmony(positions["Mercury"]["lon"], sign_center)
+            + 6.0 * _angle_harmony(positions["Jupiter"]["lon"], sign_center)
+            + 5.0 * _angle_harmony(positions["Sun"]["lon"], sign_center)
+            + 4.0 * _angle_harmony(positions["Saturn"]["lon"], sign_center)
+            + 1.5 * sky_harmony
+            - retro_career_penalty
+        )
+
+        def _norm_score(raw: float) -> int:
+            # Плавное сжатие в рабочий диапазон [44..96]
+            val = 68.0 + 28.0 * math.tanh(raw / 18.0)
+            return max(44, min(96, int(round(val))))
+
+        sign_scores[sign_key] = {
+            "energy": _norm_score(raw_energy),
+            "love": _norm_score(raw_love),
+            "career": _norm_score(raw_career),
+            "focus_house": focus_house,
+        }
+
+    return {
+        "date": target_date,
+        "moon": {
+            "sign": positions["Moon"]["sign"],
+            "sign_short": positions["Moon"]["sign_short"],
+            "degree": positions["Moon"]["degree"],
+            "lunar_day": lunar_day,
+            "phase_code": phase_code,
+            "illumination_percent": illumination_percent,
+            "void_of_course_periods": voc_periods,
+        },
+        "retrograde_planets": retrograde_planets,
+        "day_events": {
+            "ingresses": ingresses_today,
+            "stations": stations_today,
+        },
+        "sky_aspects": sky_aspects,
+        "sign_scores": sign_scores,
     }

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from app.deps import verify_internal_api_key
 from app.engine.kerykeion_engine import KerykeionEngine
-from app.schemas import ContentHoroscopeRequest
+from app.schemas import ContentHoroscopeRequest, SkyWeatherRequest
 
 router = APIRouter(tags=["content"])
 _engine = KerykeionEngine()
@@ -22,3 +22,8 @@ async def get_lunar_calendar(request: ContentHoroscopeRequest, api_key: str = De
         start_date=request.start_date,
         end_date=request.end_date
     )
+
+@router.post("/content/sky-weather")
+async def get_sky_weather(request: SkyWeatherRequest, api_key: str = Depends(verify_internal_api_key)):
+    """Астропогода дня и индексы для 12 знаков зодиака"""
+    return _engine.sky_weather(target_date=request.date)

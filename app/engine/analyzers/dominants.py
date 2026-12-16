@@ -68,6 +68,41 @@ def calculate_dominants(planets_list, houses_list, aspects_list):
     mc_ruler = get_ruler(mc_sign)
     if mc_ruler in rule_pts_dict: rule_pts_dict[mc_ruler] += 1
 
+    # Нормализация номера дома и карты углов
+    house_str_map = {
+        "first_house": 1, "second_house": 2, "third_house": 3, "fourth_house": 4,
+        "fifth_house": 5, "sixth_house": 6, "seventh_house": 7, "eighth_house": 8,
+        "ninth_house": 9, "tenth_house": 10, "eleventh_house": 11, "twelfth_house": 12,
+    }
+
+    def _norm_house(h_val):
+        if isinstance(h_val, int):
+            return h_val if 1 <= h_val <= 12 else None
+        if isinstance(h_val, str):
+            low = h_val.strip().lower()
+            if low in house_str_map:
+                return house_str_map[low]
+            digits = "".join(ch for ch in low if ch.isdigit())
+            if digits:
+                num = int(digits)
+                return num if 1 <= num <= 12 else None
+        return None
+
+    angle_abs = {}
+    for ang_pt in planets_list:
+        if ang_pt.get("name") in ("Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli") and ang_pt.get("abs_pos") is not None:
+            angle_abs[ang_pt["name"]] = float(ang_pt["abs_pos"]) % 360.0
+    if "Ascendant" not in angle_abs:
+        h1 = next((h for h in houses_list if _norm_house(h.get("house")) == 1 and h.get("abs_pos") is not None), None)
+        if h1:
+            angle_abs["Ascendant"] = float(h1["abs_pos"]) % 360.0
+            angle_abs["Descendant"] = (angle_abs["Ascendant"] + 180.0) % 360.0
+    if "Medium_Coeli" not in angle_abs:
+        h10 = next((h for h in houses_list if _norm_house(h.get("house")) == 10 and h.get("abs_pos") is not None), None)
+        if h10:
+            angle_abs["Medium_Coeli"] = float(h10["abs_pos"]) % 360.0
+            angle_abs["Imum_Coeli"] = (angle_abs["Medium_Coeli"] + 180.0) % 360.0
+
     # === ОСНОВНОЙ ЦИКЛ ПО ПЛАНЕТАМ ===
     dominants = []
     total_points = 0
@@ -76,27 +111,41 @@ def calculate_dominants(planets_list, houses_list, aspects_list):
         p = next((pl for pl in planets_list if pl.get("name") == p_name), None)
         if not p:
             continue
-            
-        # 1. ЗНАК (по новой матрице 0-6)
+
+        # 1. ЗНАК (по матрице 0-6)
         sign_pts = get_sign_score(p_name, p.get("sign", ""))
-        
+
         # 2. ДОМ
         house_pts = 0
-        h_num = p.get("house")
-        if h_num in [1, 10]: 
-            house_pts += 1 # +1 если в 1 или 10 доме
-        if h_num in symbolic_houses.get(p_name, []): 
-            house_pts += 1 # +1 если в символическом доме (например Венера во 2-м)
-            
-        # 3. УГОЛ (Орбис строго <= 6.0)
+        h_num = _norm_house(p.get("house"))
+        if h_num in [1, 10]:
+            house_pts += 1
+        if h_num in symbolic_houses.get(p_name, []):
+            house_pts += 1
+
+        # 3. УГОЛ: попадание в угловой дом (1/10 -> +3, 4/7 -> +2) И/ИЛИ точное соединение <= 6° с углом (ASC/MC -> +5, DSC/IC -> +3)
         angle_pts = 0
+        if h_num in (1, 10):
+            angle_pts = max(angle_pts, 3)
+        elif h_num in (4, 7):
+            angle_pts = max(angle_pts, 2)
+
         for a in aspects_list:
-            if (a.get("p1") == p_name or a.get("p2") == p_name) and a.get("type") == "conjunction" and a.get("orb", 99) <= 6.0:
+            if (a.get("p1") == p_name or a.get("p2") == p_name) and a.get("type") == "conjunction" and float(a.get("orb", 99) or 99) <= 6.0:
                 other = a["p2"] if a["p1"] == p_name else a["p1"]
-                if other in ["Ascendant", "Medium_Coeli"]:
-                    angle_pts = max(angle_pts, 5) # ASC и MC дают +5
-                elif other in ["Descendant", "Imum_Coeli"]:
-                    angle_pts = max(angle_pts, 3) # DSC и IC дают +3
+                if other in ("Ascendant", "Medium_Coeli"):
+                    angle_pts = max(angle_pts, 5)
+                elif other in ("Descendant", "Imum_Coeli"):
+                    angle_pts = max(angle_pts, 3)
+
+        # Прямая проверка долготы планеты к углам (на случай кастомных орбисов / отсутствия аспекта в списке)
+        if p.get("abs_pos") is not None:
+            p_abs = float(p["abs_pos"]) % 360.0
+            for ang_name, bonus in (("Ascendant", 5), ("Medium_Coeli", 5), ("Descendant", 3), ("Imum_Coeli", 3)):
+                if ang_name in angle_abs:
+                    diff = abs((p_abs - angle_abs[ang_name] + 180.0) % 360.0 - 180.0)
+                    if diff <= 6.0:
+                        angle_pts = max(angle_pts, bonus)
                     
         # 4. УПРАВЛЕНИЕ (Уже посчитали)
         rule_pts = rule_pts_dict.get(p_name, 0)

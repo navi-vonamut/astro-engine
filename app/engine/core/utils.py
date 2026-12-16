@@ -1,9 +1,12 @@
 import re
 import time
 from datetime import datetime
+from functools import lru_cache
 from typing import Optional
 import pytz
 import swisseph as swe
+
+_get_pytz_tz = lru_cache(maxsize=256)(pytz.timezone)
 
 _OFFSET_RE = re.compile(r"^(?:UTC|GMT)?\s*([+-])\s*(\d{1,2})(?::(\d{2})|\.(\d{1,2}))?$", re.IGNORECASE)
 _BARE_FLOAT_RE = re.compile(r"^[+-]?\d{1,2}(?:\.\d+)?$")
@@ -121,7 +124,7 @@ def resolve_tz_offset_hours(tz_str: str, y: int, m: int, d: int, hh: int = 12, m
         return fixed
     if tz_str:
         try:
-            tz = pytz.timezone(str(tz_str).strip())
+            tz = _get_pytz_tz(str(tz_str).strip())
             dt_local = datetime(y, m, d, hh, mm, 0)
             dt_aware = tz.localize(dt_local)
             offset_duration = dt_aware.utcoffset()

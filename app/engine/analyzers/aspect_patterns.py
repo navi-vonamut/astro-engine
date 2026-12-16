@@ -20,6 +20,7 @@ def calculate_aspect_patterns(aspects_list):
         return aspect_map.get(p1, {}).get(p2)
 
     excluded_points = ["Ascendant", "Medium_Coeli", "Descendant", "Imum_Coeli", "Vertex", "Fortune"]
+    core_planets = {"Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"}
     active_planets = [p for p in aspect_map.keys() if p not in excluded_points]
     
     patterns = []
@@ -94,5 +95,8 @@ def calculate_aspect_patterns(aspects_list):
                 "planets": list(combo), "apex": apex
             })
 
-    patterns.sort(key=lambda x: len(x["planets"]), reverse=True)
+    for pat in patterns:
+        pat["is_core_planetary"] = all(p in core_planets for p in pat.get("planets", []))
+
+    patterns.sort(key=lambda x: (bool(x.get("is_core_planetary")), len(x["planets"])), reverse=True)
     return patterns

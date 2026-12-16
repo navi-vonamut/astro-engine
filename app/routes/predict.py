@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
@@ -25,6 +25,8 @@ class EphemerisEngineRequest(BaseModel):
     start_date: str
     end_date: str
     step_days: int = 5
+    house_system: Optional[str] = "P"
+    node_type: Optional[str] = "true"
 
 class FirdariaRequest(BaseModel):
     name: str = "User"
@@ -57,6 +59,8 @@ class AnnualGanttRequest(BaseModel):
     lon: float
     year: int
     node_type: str = "true"
+    house_system: Optional[str] = "P"
+    include_minor: bool = False
 
 # --- РОУТЫ ---
 
@@ -69,6 +73,8 @@ async def predict_daily(request: DailyPredictionRequest, api_key: str = Depends(
         tz=request.tz,
         lat=request.lat,
         lon=request.lon,
+        house_system=request.house_system or "P",
+        node_type=request.node_type or "true",
     )
 
     result = _engine.transits(natal, request.target_date, extra_house_grids=request.extra_house_grids)
@@ -84,6 +90,8 @@ async def get_ephemeris(request: EphemerisEngineRequest, api_key: str = Depends(
         tz=request.tz,
         lat=request.lat,
         lon=request.lon,
+        house_system=request.house_system or "P",
+        node_type=request.node_type or "true",
     )
 
     result = _engine.graphical_ephemeris(
@@ -139,8 +147,9 @@ async def get_annual_gantt(request: AnnualGanttRequest, api_key: str = Depends(v
         tz=request.tz,
         lat=request.lat,
         lon=request.lon,
-        node_type=request.node_type
+        house_system=request.house_system or "P",
+        node_type=request.node_type,
     )
 
-    result = _engine.annual_gantt_transits(natal_inp=natal, year=request.year)
+    result = _engine.annual_gantt_transits(natal_inp=natal, year=request.year, include_minor=request.include_minor)
     return result

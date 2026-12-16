@@ -16,19 +16,43 @@ from app.engine.core.constants import (
     SWISSEPH_OBJECTS, KERYKEION_HOUSES, SIGNS_SHORT, TARGET_POINTS_BASE, SIGN_RULERS_BY_ID
 )
 
-from app.engine.calculators.synastry_calc import get_synastry_aspects, calculate_house_overlays
-from app.engine.calculators.composite_calc import get_composite_planets, get_composite_houses
+from app.engine.calculators.synastry_calc import (
+    calculate_fast_synastry_payload,
+    get_synastry_aspects,
+    calculate_house_overlays,
+)
+from app.engine.calculators.composite_calc import (
+    calculate_composite_fast,
+    get_composite_planets,
+    get_composite_houses,
+)
 from app.engine.calculators.solar_calc import calculate_solar_return_input
 from app.engine.calculators.lunar_calc import calculate_lunar_return_input
-from app.engine.calculators.progression_calc import calculate_progressed_input
+from app.engine.calculators.progression_calc import (
+    calculate_progressed_input,
+    calculate_secondary_progressions_fast,
+)
 from app.engine.calculators.directions_calc import (
-    calculate_direction_arc, calculate_directed_chart, calculate_directional_aspects
+    calculate_direction_arc,
+    calculate_directed_chart,
+    calculate_directional_aspects,
+    compute_house_ingresses,
+    compute_sign_ingresses,
+    compute_year_intensity_score,
+    find_nearest_sign_ingress,
+    get_natal_jd_utc,
+    scan_five_year_timeline,
 )
 from app.engine.calculators.rectification_calc import (
     calculate_rectification,
     verify_rectification_minutes,
 )
-from app.engine.calculators.electional_calc import generate_daily_inputs, analyze_electional_day
+from app.engine.calculators.transits_calc import (
+    calculate_annual_gantt_fast,
+    calculate_graphical_ephemeris_fast,
+    calculate_transits_fast,
+)
+from app.engine.calculators.electional_calc import run_electional_search
 from app.engine.calculators.aspects_calc import calculate_natal_aspects
 from app.engine.analyzers.scoring import get_compensatory_data
 from app.engine.analyzers.jones_patterns import calculate_jones_pattern
@@ -50,9 +74,9 @@ from app.engine.analyzers.house_linkage_parser import (
     LinkageGraph,
     HouseLink,
 )
-from app.engine.analyzers.planet_status import calculate_planet_status
+from app.engine.analyzers.planet_status import calculate_planet_status, calculate_planet_status_split
 from app.engine.analyzers.houses_analyzer import analyze_houses
-from app.engine.calculators.content_calc import generate_content_events, generate_lunar_calendar
+from app.engine.calculators.content_calc import generate_content_events, generate_lunar_calendar, generate_sky_weather
 from app.engine.analyzers.synastry_scoring import calculate_synastry_indices
 
 # Объекты и точки, которые астрологически НЕ могут быть ретроградными или стационарными
@@ -74,6 +98,66 @@ SOLAR_CONDITION_PLANETS = {
     "Moon", "Mercury", "Venus", "Mars", "Jupiter",
     "Saturn", "Uranus", "Neptune", "Pluto"
 }
+
+CORE_LAYER_OBJECTS = {
+    "Sun", "Moon", "Mercury", "Venus", "Mars",
+    "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto",
+    "Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli",
+}
+
+AVG_PLANET_SPEED = {
+    "Mercury": 1.38,
+    "Venus": 1.20,
+    "Mars": 0.52,
+    "Jupiter": 0.083,
+    "Saturn": 0.033,
+    "Uranus": 0.0117,
+    "Neptune": 0.006,
+    "Pluto": 0.004,
+    "Chiron": 0.02,
+    "Ceres": 0.21,
+    "Pallas": 0.21,
+    "Juno": 0.22,
+    "Vesta": 0.26,
+}
+
+OUTER_STATIONARY_LIMITS = {
+    "Uranus": 0.004,
+    "Neptune": 0.004,
+    "Pluto": 0.0035,
+}
+
+CARDINAL_SIGNS = {"Ari", "Can", "Lib", "Cap"}
+FIXED_SIGNS = {"Tau", "Leo", "Sco", "Aqu"}
+MUTABLE_SIGNS = {"Gem", "Vir", "Sag", "Pis"}
+
+
+def _compute_is_stationary(display_name: str, speed: float) -> bool:
+    if display_name in NON_RETRO_OBJECTS:
+        return False
+    abs_spd = abs(float(speed or 0.0))
+    if display_name in OUTER_STATIONARY_LIMITS:
+        return abs_spd < OUTER_STATIONARY_LIMITS[display_name]
+    avg_spd = AVG_PLANET_SPEED.get(display_name)
+    if avg_spd:
+        return abs_spd <= (avg_spd * 0.08)
+    return abs_spd < 0.01
+
+
+def _detect_critical_degree(sign: str, deg: float) -> Optional[str]:
+    s = str(sign or "")[:3]
+    d = float(deg or 0.0)
+    if d >= 29.0:
+        return "anaretic_29"
+    if d < 1.0:
+        return "anaretic_0"
+    if s in CARDINAL_SIGNS and any(abs(d - c) <= 0.5 for c in (0.0, 13.0, 26.0)):
+        return "cardinal_critical"
+    if s in FIXED_SIGNS and any(abs(d - c) <= 0.5 for c in (9.0, 21.0)):
+        return "fixed_critical"
+    if s in MUTABLE_SIGNS and any(abs(d - c) <= 0.5 for c in (4.0, 17.0)):
+        return "mutable_critical"
+    return None
 
 class KerykeionEngine:
     def __init__(self):
@@ -160,10 +244,11 @@ class KerykeionEngine:
 
             is_non_retro = display_name in NON_RETRO_OBJECTS
             is_retro = False if is_non_retro else getattr(point, "retrograde", real_speed < 0)
-            is_stationary = False if is_non_retro else (abs(real_speed) < 0.05)
+            is_stationary = _compute_is_stationary(display_name, real_speed)
 
             return {
                 "name": display_name,
+                "layer": "core" if display_name in CORE_LAYER_OBJECTS else "karmic_extra",
                 "sign": getattr(point, "sign", ""),
                 "sign_id": getattr(point, "sign_num", 0),
                 "degree": getattr(point, "position", 0.0),
@@ -194,21 +279,57 @@ class KerykeionEngine:
             
             is_non_retro = display_name in NON_RETRO_OBJECTS
             is_retro = False if is_non_retro else (speed < 0)
-            is_stationary = False if is_non_retro else (abs(speed) < 0.05)
+            is_stationary = _compute_is_stationary(display_name, speed)
 
             return {
                 "name": display_name,
-                "sign": SIGNS_SHORT[sign_id], 
+                "layer": "core" if display_name in CORE_LAYER_OBJECTS else "karmic_extra",
+                "sign": SIGNS_SHORT[sign_id],
                 "sign_id": sign_id,
                 "degree": lon % 30,
                 "abs_pos": lon,
-                "house": None, 
+                "house": None,
                 "is_retro": is_retro,
                 "speed": speed,
                 "is_stationary": is_stationary
             }
             
         return None
+
+    def _enrich_natal_flags(self, planets_list: List[Dict[str, Any]], houses_list: List[Dict[str, Any]]) -> None:
+        """Добавляет layer, критические градусы и флаг правила 5° до куспида следующего дома."""
+        cusp_by_house: Dict[int, float] = {}
+        for idx, h in enumerate(houses_list or []):
+            try:
+                h_num = int(h.get("house") or (idx + 1))
+                if 1 <= h_num <= 12 and h.get("abs_pos") is not None:
+                    cusp_by_house[h_num] = float(h["abs_pos"]) % 360.0
+            except (TypeError, ValueError):
+                continue
+
+        for p in planets_list:
+            if not isinstance(p, dict):
+                continue
+            p_name = str(p.get("name") or "")
+            p["layer"] = "core" if p_name in CORE_LAYER_OBJECTS else "karmic_extra"
+
+            crit = _detect_critical_degree(str(p.get("sign") or ""), float(p.get("degree") or 0.0))
+            p["is_critical_degree"] = bool(crit)
+            if crit:
+                p["critical_degree_type"] = crit
+
+            p["within_5_deg_of_cusp"] = False
+            h_cur = p.get("house")
+            abs_pos = p.get("abs_pos")
+            if isinstance(h_cur, int) and 1 <= h_cur <= 12 and abs_pos is not None:
+                next_h = (h_cur % 12) + 1
+                next_cusp = cusp_by_house.get(next_h)
+                if next_cusp is not None:
+                    dist = (next_cusp - (float(abs_pos) % 360.0)) % 360.0
+                    if 0.0 < dist <= 5.0:
+                        p["within_5_deg_of_cusp"] = True
+                        p["cusp_proximity_house"] = next_h
+                        p["cusp_proximity_deg"] = round(dist, 2)
 
     def _is_combust(self, planet_abs_pos: float, sun_abs_pos: float) -> bool:
         diff = abs((float(planet_abs_pos) - float(sun_abs_pos) + 180.0) % 360.0 - 180.0)
@@ -347,58 +468,28 @@ class KerykeionEngine:
 
     # === ГЛАВНЫЙ МЕТОД ПРОГРЕССИЙ ===
     def secondary_progressions(self, natal_inp: BirthInput, target_date: str) -> Dict[str, Any]:
-        print(f"\n[ENGINE] Прогрессии для {natal_inp.name} на {target_date}")
-        
-        # 1. Получаем прогрессивные данные (Сдвинутое время)
-        prog_input = calculate_progressed_input(natal_inp, target_date)
-        print(f"[ENGINE] Прогрессивная дата (UTC): {prog_input.date} {prog_input.time}")
-        
-        # 2. Строим Прогрессивную карту
-        prog_chart = self.natal(prog_input)
-        
-        # 3. Строим Натальную карту
-        natal_chart = self.natal(natal_inp, lite=True)
-        
-        # 4. Наложения Прогрессий на Натал
-        prog_in_natal_houses = calculate_house_overlays(prog_chart["planets"], natal_chart["houses"])
-        prog_to_natal_aspects = get_synastry_aspects(prog_chart["planets"], natal_chart["planets"])
-
-        # Обогащаем мета-данные
-        prog_chart["meta"]["type"] = "secondary_progressions"
-        prog_chart["meta"]["target_date"] = target_date
-
-        # Добавляем блок наложений
-        prog_chart["overlays"] = {
-            "progressed_planets_in_natal_houses": prog_in_natal_houses,
-            "progressed_to_natal_aspects": prog_to_natal_aspects
-        }
-        
-        return prog_chart
+        return calculate_secondary_progressions_fast(natal_inp, target_date)
     
-    # === ГЛАВНЫЙ МЕТОД ЭЛЕКТИВА (АСТРО-ПЛАНИРОВЩИК) ===
-    def electional_search(self, start_date: str, end_date: str, lat: float, lon: float, tz: str, category: str = "business") -> Dict[str, Any]:
-        print(f"\n[ENGINE] Элективный поиск с {start_date} по {end_date} для локации {lat}, {lon} (Категория: {category})")
-        
-        daily_inputs = generate_daily_inputs(start_date, end_date, lat, lon, tz)
-        
-        days_analysis = []
-        for inp in daily_inputs:
-            # Строим карту на каждый день
-            day_chart = self.natal(inp)
-            # Извлекаем скоринг и суть с учетом категории
-            day_summary = analyze_electional_day(day_chart, category=category)
-            days_analysis.append(day_summary)
-            
-        return {
-            "meta": {
-                "type": "electional_search",
-                "category": category,
-                "start_date": start_date,
-                "end_date": end_date,
-                "location": {"lat": lat, "lon": lon}
-            },
-            "days": days_analysis
-        }
+    # === ГЛАВНЫЙ МЕТОД ЭЛЕКТИВА (АСТРО-ПЛАНИРОВЩИК на прямом Swiss Ephemeris) ===
+    def electional_search(
+        self,
+        start_date: str,
+        end_date: str,
+        lat: float,
+        lon: float,
+        tz: str,
+        category: str = "business",
+        natal_data: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        return run_electional_search(
+            start_date=start_date,
+            end_date=end_date,
+            lat=lat,
+            lon=lon,
+            tz=tz,
+            category=category or "business",
+            natal_data=natal_data,
+        )
 
     # === ГЛАВНЫЙ МЕТОД НАТАЛА (С ПОДДЕРЖКОЙ LITE-РЕЖИМА) ===
     def natal(self, inp: BirthInput, lite: bool = False) -> Dict[str, Any]:
@@ -550,8 +641,9 @@ class KerykeionEngine:
         if inp.coord_system:
             self._apply_coord_system(planets_list, houses_list, subject, inp.coord_system)
 
-        # Рассчитываем статусы Казими / Сожжение / Под лучами по актуальным abs_pos (0..360°)
+        # Рассчитываем статусы Казими / Сожжение / Под лучами, слой, критические градусы и правило 5° до куспида
         self._apply_solar_status(planets_list)
+        self._enrich_natal_flags(planets_list, houses_list)
 
         # 🔥 АСПЕКТЫ И ПЛАНЕТНЫЙ ПАРСИНГ
         chart_dump["planets"] = planets_list
@@ -563,8 +655,8 @@ class KerykeionEngine:
 
         # === ТЯЖЕЛЫЕ АНАЛИЗАТОРЫ (выполняются только для полной натальной карты) ===
         clean_aspects = calculate_natal_aspects(planets_list, subject.julian_day, custom_orbs=getattr(inp, "custom_orbs", None))
-        
-        # 🔥 АНАЛИЗАТОР ДОМОВ (АНАТОМИЯ И ПУСТЫЕ ДОМА)
+
+        # 🔥 АНАЛИЗАТОР ДОМОВ (В houses оставляем компактные метаданные без дубля ruler_aspects)
         houses_analysis = analyze_houses(houses_list, planets_list, clean_aspects)
         for h_data, h_analysis in zip(houses_list, houses_analysis):
             h_data.update({
@@ -572,11 +664,7 @@ class KerykeionEngine:
                 "planets": h_analysis["planets"],
                 "cusp_sign": h_analysis["cusp_sign"],
                 "ruler_planet": h_analysis["ruler_planet"],
-                "ruler_house": h_analysis["ruler_house"],
-                "ruler_sign": h_analysis["ruler_sign"],
-                "ruler_aspects": h_analysis["ruler_aspects"],
-                "house_tension_score": h_analysis["house_tension_score"],
-                "tension_level": h_analysis["tension_level"]
+                "co_ruler_planet": h_analysis["co_ruler_planet"],
             })
 
         comp_patterns = find_compensatory_patterns(clean_aspects, as_dict=True).get("compensatory_patterns", [])
@@ -587,6 +675,7 @@ class KerykeionEngine:
             houses_list, planets_list, clean_aspects
         )
         house_linkage_graph = parse_house_linkages(houses_list, planets_list)
+        core_planet_status, extra_planet_status = calculate_planet_status_split(clean_aspects)
 
         res.update({
             "aspects": clean_aspects,
@@ -598,7 +687,8 @@ class KerykeionEngine:
             "psychosomatic_diagnosis": psychosomatic_diag.model_dump(exclude_none=True),
             "therapeutic_profile": therapeutic_prof.model_dump(exclude_none=True),
             "house_linkages": house_linkage_graph.model_dump(mode="json"),
-            "planet_status": calculate_planet_status(clean_aspects),
+            "planet_status": core_planet_status,
+            "extra_status": extra_planet_status,
             "compensatory": get_compensatory_data(planets_list, clean_aspects),
             "balance": {
                 "elements": chart_dump.get("element_distribution"),
@@ -696,154 +786,7 @@ class KerykeionEngine:
 
 # === ГЛАВНЫЙ МЕТОД ТРАНЗИТОВ ===
     def transits(self, natal_inp: BirthInput, transit_date: str, extra_house_grids: Optional[Dict[str, List[Dict]]] = None) -> Dict[str, Any]:
-        print(f"\n[ENGINE START] Transits for {natal_inp.name} on target date {transit_date}")
-        from datetime import datetime, timedelta
-        
-        natal_data = self.natal(natal_inp)
-        natal_houses = natal_data["houses"]
-        natal_planets = {p["name"]: p for p in natal_data["planets"]}
-        
-        # 1. Транзитная карта на СЕГОДНЯ
-        y, m, d = parse_ymd(transit_date)
-        transit_inp = BirthInput(
-            name="Transit", date=f"{y:04d}-{m:02d}-{d:02d}", time="12:00:00",
-            tz=natal_inp.tz, lat=natal_inp.lat, lon=natal_inp.lon 
-        )
-        transit_chart = self.natal(transit_inp)
-        
-        # 🔥 ВОТ ОНА, ПОТЕРЯННАЯ СТРОЧКА:
-        transit_planets = {p["name"]: p for p in transit_chart["planets"]}
-        
-        # 2. Транзитная карта на ВЧЕРА (для поиска ингрессий)
-        t_date_obj = datetime.strptime(transit_date, "%Y-%m-%d")
-        y_date_obj = t_date_obj - timedelta(days=1)
-        yesterday_inp = BirthInput(
-            name="Transit_Yesterday", date=y_date_obj.strftime("%Y-%m-%d"), time="12:00:00",
-            tz=natal_inp.tz, lat=natal_inp.lat, lon=natal_inp.lon 
-        )
-        yesterday_chart = self.natal(yesterday_inp)
-        yesterday_planets = {p["name"]: p for p in yesterday_chart["planets"]}
-        
-        transit_planets_enriched = []
-        events = [] 
-
-        # 3. ИЩЕМ ИНГРЕССИИ ПО ВСЕМ СЕТКАМ ДОМОВ
-        for p_today in transit_chart["planets"]:
-            p_name = p_today["name"]
-            
-            # --- БАЗОВАЯ ПРОВЕРКА ПО НАТАЛУ ---
-            in_house_today = get_house_for_degree(p_today["abs_pos"], natal_houses)
-            p_enriched = p_today.copy()
-            p_enriched["in_natal_house"] = in_house_today
-            
-            p_yesterday = yesterday_planets.get(p_name)
-            if p_yesterday:
-                in_house_yesterday = get_house_for_degree(p_yesterday["abs_pos"], natal_houses)
-                
-                # Ингрессия в Знак (она общая для всех сеток)
-                if p_today.get("sign_id") != p_yesterday.get("sign_id"):
-                    events.append({
-                        "planet": p_name,
-                        "type": "sign_ingress",
-                        "from_sign": p_yesterday.get("sign"),
-                        "to_sign": p_today.get("sign")
-                    })
-                
-                # Ингрессия в Натальный Дом
-                if in_house_today != in_house_yesterday:
-                    events.append({
-                        "planet": p_name,
-                        "type": "natal_house_ingress",
-                        "from_house": in_house_yesterday,
-                        "to_house": in_house_today
-                    })
-
-                # ПРОВЕРКА ИНГРЕССИЙ ДЛЯ СОЛЯРА И ЛУНАРА
-                if extra_house_grids:
-                    for grid_name, grid_houses in extra_house_grids.items():
-                        # Считаем, в каких домах Соляра/Лунара планета была вчера и сегодня
-                        grid_house_today = get_house_for_degree(p_today["abs_pos"], grid_houses)
-                        grid_house_yesterday = get_house_for_degree(p_yesterday["abs_pos"], grid_houses)
-                        
-                        if grid_house_today != grid_house_yesterday:
-                            events.append({
-                                "planet": p_name,
-                                "type": f"{grid_name}_house_ingress", 
-                                "grid": grid_name,
-                                "from_house": grid_house_yesterday,
-                                "to_house": grid_house_today
-                            })
-
-            transit_planets_enriched.append(p_enriched)
-
-        s_transit = self.build_subject(transit_inp)
-        s_natal = self.build_subject(natal_inp)
-        raw_aspects = get_synastry_aspects(s_transit, s_natal)
-        
-        # СЛОВАРИ ДЛЯ МАТЕМАТИКИ И КАТЕГОРИЙ
-        ASPECT_ANGLES = {
-            "Conjunction": 0, 
-            "Sextile": 60, 
-            "Square": 90, 
-            "Trine": 120, 
-            "Opposition": 180,
-            # Минорные аспекты:
-            "Semisextile": 30,
-            "Semisquare": 45,
-            "Quintile": 72,
-            "Sesquiquadrate": 135,
-            "Biquintile": 144,
-            "Quincunx": 150
-        }
-        CATEGORIES = {
-            "daily": ["Moon"],
-            "short_term": ["Sun", "Mercury", "Venus", "Mars"],
-            "long_term": ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
-            "points": ["True_North_Lunar_Node", "Mean_North_Lunar_Node", "True_South_Lunar_Node", "Mean_South_Lunar_Node", "Lilith", "Mean_Lilith", "Selena", "Chiron", "Ceres", "Pallas", "Juno", "Vesta", "Vertex", "Fortune"]
-        }
-
-        transits_categorized = {"daily": [], "short_term": [], "long_term": [], "points": []}
-
-        for a in raw_aspects:
-            t_name = a["person1_object"]
-            n_name = a["person2_object"]
-            aspect_name = a["aspect"]
-            orb = a["orb"]
-
-            cat = "points"
-            if t_name in CATEGORIES["daily"]: cat = "daily"
-            elif t_name in CATEGORIES["short_term"]: cat = "short_term"
-            elif t_name in CATEGORIES["long_term"]: cat = "long_term"
-
-            state = "unknown"
-            t_p = transit_planets.get(t_name)
-            n_p = natal_planets.get(n_name)
-            
-            if t_p and n_p and aspect_name in ASPECT_ANGLES:
-                state = self._get_aspect_state(
-                    t_pos=t_p["abs_pos"], 
-                    t_speed=t_p["speed"], 
-                    n_pos=n_p["abs_pos"], 
-                    aspect_angle=ASPECT_ANGLES[aspect_name]
-                )
-
-            transits_categorized[cat].append({
-                "transit_planet": t_name,
-                "natal_planet": n_name,
-                "aspect": aspect_name,
-                "orb": orb,
-                "state": state
-            })
-
-        print(f"[ENGINE RESULT] Categorized Aspects: Daily({len(transits_categorized['daily'])}), Short({len(transits_categorized['short_term'])}), Long({len(transits_categorized['long_term'])})")
-        
-        return {
-            "meta": {"type": "transits", "date": transit_date, "target": natal_inp.name},
-            "moon_sign": transit_planets.get("Moon", {}).get("sign", ""),
-            "transit_planets": transit_planets_enriched,
-            "transits": transits_categorized, 
-            "events": events 
-        }
+        return calculate_transits_fast(natal_inp, transit_date, extra_house_grids=extra_house_grids)
     
     # === ГЛАВНЫЙ МЕТОД ПРОГНОЗА НА МЕСЯЦ ===
     def monthly_overview(self, natal_inp: BirthInput, year: int, month: int) -> Dict[str, Any]:
@@ -963,180 +906,11 @@ class KerykeionEngine:
 
     # === ГЛАВНЫЙ МЕТОД ГРАФИЧЕСКИХ ЭФЕМЕРИД ===
     def graphical_ephemeris(self, natal_inp: BirthInput, start_date: str, end_date: str, step_days: int = 5) -> Dict[str, Any]:
-        import datetime
-        from datetime import timedelta
-
-        print(f"\n[ENGINE START] Ephemeris for {natal_inp.name} from {start_date} to {end_date} (step: {step_days} days)")
-        
-        # 1. Получаем натальную карту (только координаты планет для горизонтальных линий)
-        natal_data = self.natal(natal_inp)
-        natal_planets = [{"name": p["name"], "abs_pos": p["abs_pos"]} for p in natal_data["planets"]]
-        
-        # 2. Генерируем таймлайн
-        start_dt = datetime.datetime.strptime(start_date, "%Y-%m-%d")
-        end_dt = datetime.datetime.strptime(end_date, "%Y-%m-%d")
-        
-        ephemeris_data = []
-        curr_dt = start_dt
-        
-        # Точки, которые будем отслеживать (берем из констант движка)
-        node_key = "True_North_Lunar_Node" if natal_inp.node_type == "true" else "Mean_North_Lunar_Node"
-        target_points = TARGET_POINTS_BASE + [(node_key, node_key)]
-
-        while curr_dt <= end_dt:
-            y, m, d = curr_dt.year, curr_dt.month, curr_dt.day
-            
-            # Создаем болванку для транзитного дня (12:00)
-            t_inp = BirthInput(
-                name="Transit", date=f"{y:04d}-{m:02d}-{d:02d}", time="12:00:00",
-                tz=natal_inp.tz, lat=natal_inp.lat, lon=natal_inp.lon 
-            )
-            
-            # Строим subject напрямую, чтобы не вызывать тяжелые анализаторы
-            subject = self.build_subject(t_inp)
-            
-            day_data = {"date": curr_dt.strftime("%Y-%m-%d")}
-            
-            # Собираем абсолютные градусы (0-360) всех планет и астероидов на этот день
-            for attr, label in target_points:
-                p = self._extract_planet(subject, attr, label)
-                if p:
-                    day_data[p["name"]] = round(p["abs_pos"], 4) 
-                    
-            ephemeris_data.append(day_data)
-            curr_dt += timedelta(days=step_days)
-            
-        print(f"[ENGINE RESULT] Ephemeris generated: {len(ephemeris_data)} data points")
-        
-        return {
-            "meta": {"type": "ephemeris", "start": start_date, "end": end_date, "step": step_days},
-            "natal_planets": natal_planets,
-            "ephemeris": ephemeris_data
-        }
+        return calculate_graphical_ephemeris_fast(natal_inp, start_date, end_date, step_days=step_days)
 
     # === ГЛАВНЫЙ МЕТОД ГОДОВОЙ ДИАГРАММЫ ГАНТА ТРАНЗИТОВ ===
-    def annual_gantt_transits(self, natal_inp: BirthInput, year: int) -> Dict[str, Any]:
-        import datetime
-        from datetime import timedelta
-        from app.engine.core.utils import get_house_for_degree
-
-        print(f"\n[ENGINE START] Annual Gantt Transits for {natal_inp.name} - Year {year}")
-        natal_data = self.natal(natal_inp)
-        natal_houses = natal_data["houses"]
-        natal_planets = {p["name"]: p for p in natal_data["planets"]}
-
-        ASPECT_DEFS = {
-            "Conjunction": {"angle": 0, "orb": 4.0, "category": "major", "type": "conjunction"},
-            "Opposition": {"angle": 180, "orb": 4.0, "category": "major", "type": "tense"},
-            "Square": {"angle": 90, "orb": 3.5, "category": "major", "type": "tense"},
-            "Trine": {"angle": 120, "orb": 3.5, "category": "major", "type": "harmonious"},
-            "Sextile": {"angle": 60, "orb": 3.0, "category": "major", "type": "harmonious"},
-            "Quincunx": {"angle": 150, "orb": 2.0, "category": "minor", "type": "tense"},
-            "Semisquare": {"angle": 45, "orb": 1.5, "category": "minor", "type": "tense"},
-            "Sesquiquadrate": {"angle": 135, "orb": 1.5, "category": "minor", "type": "tense"},
-            "Semisextile": {"angle": 30, "orb": 1.5, "category": "minor", "type": "harmonious"},
-            "Quintile": {"angle": 72, "orb": 1.5, "category": "minor", "type": "harmonious"},
-            "Biquintile": {"angle": 144, "orb": 1.5, "category": "minor", "type": "harmonious"},
-        }
-
-        node_key = "True_North_Lunar_Node" if natal_inp.node_type == "true" else "Mean_North_Lunar_Node"
-        transit_planet_keys = [
-            "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", 
-            "Uranus", "Neptune", "Pluto", node_key, "Mean_Lilith", "Selena", "Chiron"
-        ]
-
-        start_date = datetime.date(year, 1, 1)
-        end_date = datetime.date(year, 12, 31)
-
-        aspect_daily_records = {}
-
-        curr_dt = start_date
-        while curr_dt <= end_date:
-            date_str = curr_dt.strftime("%Y-%m-%d")
-            jd = swe.julday(curr_dt.year, curr_dt.month, curr_dt.day, 12.0)
-
-            for t_name in transit_planet_keys:
-                swe_id = SWISSEPH_OBJECTS.get(t_name)
-                if swe_id is None:
-                    continue
-
-                res, _ = swe.calc_ut(jd, swe_id)
-                t_pos = res[0] % 360.0
-                is_retro = res[3] < 0
-
-                for n_name, n_p in natal_planets.items():
-                    for asp_name, asp_info in ASPECT_DEFS.items():
-                        diff = abs(t_pos - n_p["abs_pos"])
-                        if diff > 180:
-                            diff = 360 - diff
-
-                        orb = abs(diff - asp_info["angle"])
-                        if orb <= asp_info["orb"]:
-                            key = (t_name, n_name, asp_name)
-                            if key not in aspect_daily_records:
-                                aspect_daily_records[key] = []
-                            house = get_house_for_degree(t_pos, natal_houses)
-                            aspect_daily_records[key].append({
-                                "date": date_str,
-                                "orb": round(orb, 2),
-                                "is_retro": is_retro,
-                                "house": house
-                            })
-            curr_dt += timedelta(days=1)
-
-        gantt_items = []
-        item_id_counter = 1
-
-        for (t_name, n_name, asp_name), days_data in aspect_daily_records.items():
-            if not days_data:
-                continue
-
-            asp_info = ASPECT_DEFS[asp_name]
-            
-            segments = []
-            curr_segment = [days_data[0]]
-
-            for i in range(1, len(days_data)):
-                prev_d = datetime.datetime.strptime(days_data[i-1]["date"], "%Y-%m-%d").date()
-                curr_d = datetime.datetime.strptime(days_data[i]["date"], "%Y-%m-%d").date()
-                if (curr_d - prev_d).days <= 3:
-                    curr_segment.append(days_data[i])
-                else:
-                    segments.append(curr_segment)
-                    curr_segment = [days_data[i]]
-            if curr_segment:
-                segments.append(curr_segment)
-
-            for seg in segments:
-                start_d = seg[0]["date"]
-                end_d = seg[-1]["date"]
-                peak_entry = min(seg, key=lambda x: x["orb"])
-                peak_d = peak_entry["date"]
-                min_orb = peak_entry["orb"]
-                house = peak_entry["house"]
-                any_retro = any(x["is_retro"] for x in seg)
-
-                gantt_items.append({
-                    "id": f"gantt_{item_id_counter}",
-                    "transit_planet": t_name,
-                    "natal_planet": n_name,
-                    "aspect": asp_name,
-                    "aspect_category": asp_info["category"],
-                    "aspect_type": asp_info["type"],
-                    "start_date": start_d,
-                    "peak_date": peak_d,
-                    "end_date": end_d,
-                    "min_orb": min_orb,
-                    "house": house,
-                    "is_retro": any_retro
-                })
-                item_id_counter += 1
-
-        return {
-            "meta": {"type": "annual_gantt", "year": year, "target": natal_inp.name},
-            "year": year,
-            "items": gantt_items
-        }
+    def annual_gantt_transits(self, natal_inp: BirthInput, year: int, include_minor: bool = False) -> Dict[str, Any]:
+        return calculate_annual_gantt_fast(natal_inp, year, include_minor=include_minor)
 
     # === ГЛАВНЫЙ МЕТОД ХОРАРА ===
     def horary(self, inp: BirthInput, question: str) -> Dict[str, Any]:
@@ -1175,91 +949,13 @@ class KerykeionEngine:
         chart["meta"]["is_day_chart"] = is_day_chart # Отдадим на фронт для справки
         return chart
 
-    # === ГЛАВНЫЙ МЕТОД СИНАСТРИИ (ПОЛНОСТЬЮ ПРОКАЧАННЫЙ) ===
-    def synastry(self, p1: BirthInput, p2: BirthInput) -> Dict[str, Any]:
-        # Строим полные карты (lite=False), чтобы внутри них отработали расчеты 
-        # баланса, доминант, фиктивных точек и углов Asc/Desc/MC/IC для каждого.
-        c1 = self.natal(p1, lite=False) 
-        c2 = self.natal(p2, lite=False) 
-        
-        # Рассчитываем взаимные аспекты (включая пересечения с углами карт)
-        aspects = get_synastry_aspects(c1["planets"], c2["planets"])
-        
-        # 🔥 ПОДМЕШИВАЕМ АНАЛИЗАТОР СКОРИНГА СИНАСТРИИ
-        synastry_analysis = calculate_synastry_indices(aspects)
-        
-        # 🔥 ФОРМИРУЕМ СРАВНИТЕЛЬНЫЙ БАЛАНС СТИХИЙ И КАЧЕСТВ ДЛЯ ИИ
-        balance_comparison = {
-            "elements": {
-                "owner": c1.get("balance", {}).get("elements", {}),
-                "partner": c2.get("balance", {}).get("elements", {})
-            },
-            "qualities": {
-                "owner": c1.get("balance", {}).get("qualities", {}),
-                "partner": c2.get("balance", {}).get("qualities", {})
-            }
-        }
-        
-        return {
-            "meta": {
-                "type": "synastry", 
-                "p1": p1.name, 
-                "p2": p2.name,
-                "owner_chart_ruler": c1["meta"].get("chart_ruler"),
-                "partner_chart_ruler": c2["meta"].get("chart_ruler")
-            },
-            "owner_chart": c1,    
-            "partner_chart": c2,  
-            "aspects": aspects,
-            "overlays": {
-                "owner_planets_in_partner_houses": calculate_house_overlays(c1["planets"], c2["houses"]),
-                "partner_planets_in_owner_houses": calculate_house_overlays(c2["planets"], c1["houses"])
-            },
-            "balance_comparison": balance_comparison,
-            "synastry_analysis": synastry_analysis # Подмешали наши индексы!
-        }
+    # === ГЛАВНЫЙ МЕТОД СИНАСТРИИ (БЫСТРЫЙ DIRECT SWISSEPH + SYN_V4) ===
+    def synastry(self, p1: BirthInput, p2: BirthInput, relation_kind: str = "love") -> Dict[str, Any]:
+        return calculate_fast_synastry_payload(p1, p2, relation_kind=relation_kind)
     
-    # === ГЛАВНЫЙ МЕТОД КОМПОЗИТА ===
-    def composite(self, p1: BirthInput, p2: BirthInput) -> Dict[str, Any]:
-        print(f"\n[ENGINE] Расчет Композитной карты: {p1.name} + {p2.name}")
-        
-        # 1. Получаем полные натальные данные обоих партнеров
-        c1 = self.natal(p1, lite=True)
-        c2 = self.natal(p2, lite=True)
-        
-        # 2. Считаем средние точки для планет и домов
-        comp_planets = get_composite_planets(c1["planets"], c2["planets"])
-        comp_houses = get_composite_houses(c1["houses"], c2["houses"])
-
-        # Считаем баланс
-        from app.engine.calculators.composite_calc import calculate_composite_balance
-        balance_data = calculate_composite_balance(comp_planets)
-        
-        # 3. 🔥 ВАЖНО: Композит — это полноценная карта. 
-        # Нам нужно рассчитать аспекты ВНУТРИ самого композита.
-        # Мы можем переиспользовать наш расчет натальных аспектов!
-        from app.engine.calculators.aspects_calc import calculate_natal_aspects
-        
-        # Используем Julian Day первого партнера как опорный для расчета аспектов (не критично)
-        jd_ref = self.build_subject(p1).julian_day
-        comp_aspects = calculate_natal_aspects(comp_planets, jd_ref)
-        
-        # 4. Распределяем планеты композита по домам композита
-        from app.engine.core.utils import get_house_for_degree
-        for p in comp_planets:
-            p["house"] = get_house_for_degree(p["abs_pos"], comp_houses)
-
-        return {
-            "meta": {
-                "type": "composite",
-                "p1": p1.name,
-                "p2": p2.name
-            },
-            "planets": comp_planets,
-            "houses": comp_houses,
-            "aspects": comp_aspects,
-            "balance": balance_data
-        }
+    # === ГЛАВНЫЙ МЕТОД КОМПОЗИТА (Метод Роберта Хэнда на прямом swisseph) ===
+    def composite(self, p1: BirthInput, p2: BirthInput, relation_kind: str = "love") -> Dict[str, Any]:
+        return calculate_composite_fast(p1, p2, relation_kind=relation_kind)
     
     # === ГЛАВНЫЙ МЕТОД SVG НАТАЛА ===
     def get_natal_svg(self, inp: BirthInput) -> str:
@@ -1275,6 +971,10 @@ class KerykeionEngine:
     def lunar_calendar(self, start_date: str, end_date: str) -> Dict[str, Any]:
         print(f"\n[ENGINE] Генерация Лунного календаря с {start_date} по {end_date}")
         return generate_lunar_calendar(start_date, end_date)
+
+    # === АСТРОПОГОДА ДНЯ И 12 ИНДЕКСОВ ЗНАКОВ ===
+    def sky_weather(self, target_date: str) -> Dict[str, Any]:
+        return generate_sky_weather(target_date)
     
     # === ГЛАВНЫЙ МЕТОД ФИРДАРОВ ===
     def firdaria(self, natal_inp: BirthInput, target_date: str) -> Dict[str, Any]:
@@ -1311,43 +1011,92 @@ class KerykeionEngine:
     # === ГЛАВНЫЙ МЕТОД ДИРЕКЦИЙ ===
     def directions(self, natal_inp: BirthInput, target_date: str, mode: str = "symbolic", orb: float = 1.0) -> Dict[str, Any]:
         print(f"\n[ENGINE] Расчет Дирекций для {natal_inp.name} на {target_date} (режим: {mode}, орб: {orb}°)")
-        
+
         # 1. Получаем натальную карту
         natal_chart = self.natal(natal_inp)
         natal_planets = natal_chart["planets"]
         natal_houses = natal_chart["houses"]
-        
+
         # 2. Вычисляем дугу дирекций и возраст
+        natal_jd_utc = get_natal_jd_utc(natal_inp)
         arc_degrees, age_in_years = calculate_direction_arc(natal_inp, target_date, mode=mode)
-        
+
         # 3. Рассчитываем дирекционную карту
         directed_chart = calculate_directed_chart(natal_planets, natal_houses, arc_degrees)
-        
-        # 4. Рассчитываем дирекционные аспекты
+
+        # 4. Быстрая 5-летняя хронология пиков и ингрессии +-1 год (< 10ms)
+        yearly_peaks, conv = scan_five_year_timeline(
+            natal_planets=natal_planets,
+            natal_jd_utc=natal_jd_utc,
+            target_date=target_date,
+            mode=mode,
+        )
+
+        # 5. Рассчитываем дирекционные аспекты с умной приоритизацией и точными месяцами экзактов
         dir_aspects = calculate_directional_aspects(
             directed_planets=directed_chart["planets"],
             directed_houses=directed_chart["houses"],
             natal_planets=natal_planets,
             natal_houses=natal_houses,
-            max_orb=orb
+            max_orb=orb,
+            arc_degrees=arc_degrees,
+            conv=conv,
+            target_date=target_date,
         )
-        
+        ingresses = compute_sign_ingresses(
+            natal_planets=natal_planets,
+            natal_jd_utc=natal_jd_utc,
+            target_date=target_date,
+            mode=mode,
+            converter=conv,
+        )
+        house_ingresses = compute_house_ingresses(
+            natal_planets=natal_planets,
+            natal_houses=natal_houses,
+            natal_jd_utc=natal_jd_utc,
+            target_date=target_date,
+            mode=mode,
+            converter=conv,
+        )
+        nearest_ingress = (
+            None
+            if ingresses
+            else find_nearest_sign_ingress(
+                natal_planets=natal_planets,
+                natal_jd_utc=natal_jd_utc,
+                target_date=target_date,
+                mode=mode,
+            )
+        )
+        year_intensity_score = compute_year_intensity_score(
+            aspects=dir_aspects,
+            ingresses=ingresses,
+            yearly_peaks=yearly_peaks,
+            target_date=target_date,
+        )
+
         return {
             "meta": {
                 "type": "directions",
+                "algo_version": "directions_v5",
                 "mode": mode,
                 "target_date": target_date,
                 "age_in_years": round(age_in_years, 2),
                 "arc_degrees": round(arc_degrees, 4),
                 "max_orb": orb,
-                "target": natal_inp.name
+                "target": natal_inp.name,
+                "year_intensity_score": year_intensity_score,
             },
             "natal_chart": {
                 "planets": natal_planets,
-                "houses": natal_houses
+                "houses": natal_houses,
             },
             "directed_chart": directed_chart,
-            "aspects": dir_aspects
+            "aspects": dir_aspects,
+            "ingresses": ingresses,
+            "house_ingresses": house_ingresses,
+            "nearest_ingress": nearest_ingress,
+            "yearly_peaks": yearly_peaks,
         }
 
 # === ГЛАВНЫЙ МЕТОД РЕКТИФИКАЦИИ ===

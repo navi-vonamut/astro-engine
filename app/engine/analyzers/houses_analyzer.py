@@ -117,58 +117,77 @@ def analyze_houses(
         ruler_degree = round(float(ruler_obj.get("degree", 0.0)), 2) if ruler_obj else None
         ruler_is_retro = bool(ruler_obj.get("is_retro", False)) if ruler_obj else False
 
-        # 3. Аспекты управителя
+        # 3. Аспекты управителя:
+        # Для расчёта house_tension_score учитываем строго мажорные аспекты к 10 планетам + 4 углам
+        # с дедупликацией зеркальных осей (ASC/DSC, MC/IC), чтобы один квадрат к оси не удваивался.
         ruler_aspects: List[Dict[str, Any]] = []
         tension_points = 0.0
         harmony_points = 0.0
+        scored_axis_keys = set()
+        score_targets = MAJOR_PLANETS | {"Ascendant", "Descendant", "Medium_Coeli", "Imum_Coeli"}
 
+        def _axis_dedup_key(other: str, asp_t: str) -> str:
+            if other in ("Ascendant", "Descendant"):
+                base = "AXIS_ASC_DSC"
+            elif other in ("Medium_Coeli", "Imum_Coeli"):
+                base = "AXIS_MC_IC"
+            else:
+                base = other
+            t_group = "hard" if asp_t in ("square", "opposition") else ("soft" if asp_t in ("trine", "sextile") else asp_t)
+            return f"{base}:{t_group}"
+
+        # Сначала отсортируем кандидатов по орбису, чтобы при дедупликации осей брать точнейший аспект
+        ruler_raw_asps = []
         for asp in aspects_list:
             p1 = asp.get("p1")
             p2 = asp.get("p2")
             if p1 == ruler_planet or p2 == ruler_planet:
                 other_planet = p2 if p1 == ruler_planet else p1
-                asp_type = asp.get("type", "")
+                asp_type = str(asp.get("type", "")).lower()
                 orb = round(float(asp.get("orb", 0.0)), 2)
+                ruler_raw_asps.append((orb, asp_type, other_planet))
+        ruler_raw_asps.sort(key=lambda x: x[0])
 
-                # Классификация напряженности
-                is_tense = asp_type in ["square", "opposition"]
-                is_harmonic = asp_type in ["trine", "sextile"]
-
-                # Вес орбиса
-                weight = 1.3 if orb <= 2.0 else (1.1 if orb <= 4.0 else 1.0)
-
-                if asp_type in ["square", "opposition"]:
-                    tension_points += 3.0 * weight
-                elif asp_type == "conjunction":
-                    if other_planet in ["Saturn", "Pluto", "Mars", "Lilith", "Mean_Lilith"]:
-                        is_tense = True
-                        tension_points += 2.5 * weight
-                    elif other_planet == "Sun" and orb <= 8.5:
-                        is_tense = True
-                        tension_points += 2.0 * weight
-                    elif other_planet in ["Venus", "Jupiter", "Selena"]:
-                        is_harmonic = True
-                        harmony_points += 2.0 * weight
-                    else:
-                        harmony_points += 1.0
-                elif asp_type in ["semisquare", "sesquiquadrate", "quincunx"]:
+        for orb, asp_type, other_planet in ruler_raw_asps:
+            is_tense = asp_type in ["square", "opposition", "semisquare", "sesquiquadrate", "quincunx"]
+            is_harmonic = asp_type in ["trine", "sextile"]
+            if asp_type == "conjunction":
+                if other_planet in ["Saturn", "Pluto", "Mars", "Lilith", "Mean_Lilith"] or (other_planet == "Sun" and orb <= 8.5):
                     is_tense = True
-                    tension_points += 1.0 * weight
-                elif asp_type == "trine":
-                    harmony_points += 2.5 * weight
-                elif asp_type == "sextile":
-                    harmony_points += 1.5 * weight
+                elif other_planet in ["Venus", "Jupiter", "Selena"]:
+                    is_harmonic = True
 
-                ruler_aspects.append({
-                    "aspect": asp_type,
-                    "planet": other_planet,
-                    "orb": orb,
-                    "is_tense": is_tense,
-                    "is_harmonic": is_harmonic
-                })
+            is_core_major = (other_planet in score_targets) and (asp_type in ["conjunction", "sextile", "square", "trine", "opposition"])
+            if is_core_major:
+                ak = _axis_dedup_key(other_planet, asp_type)
+                if ak not in scored_axis_keys:
+                    scored_axis_keys.add(ak)
+                    weight = 1.3 if orb <= 2.0 else (1.1 if orb <= 4.0 else 1.0)
+                    if asp_type in ["square", "opposition"]:
+                        tension_points += 3.0 * weight
+                    elif asp_type == "conjunction":
+                        if other_planet in ["Saturn", "Pluto", "Mars"] or (other_planet == "Sun" and orb <= 8.5):
+                            tension_points += 2.5 * weight
+                        elif other_planet in ["Venus", "Jupiter"]:
+                            harmony_points += 2.0 * weight
+                        else:
+                            harmony_points += 1.0
+                    elif asp_type == "trine":
+                        harmony_points += 2.5 * weight
+                    elif asp_type == "sextile":
+                        harmony_points += 1.5 * weight
 
-        # Сортируем аспекты по точности орбиса (от самых точных к широким)
-        ruler_aspects.sort(key=lambda a: a.get("orb", 99.0))
+            ruler_aspects.append({
+                "aspect": asp_type,
+                "planet": other_planet,
+                "orb": orb,
+                "is_tense": is_tense,
+                "is_harmonic": is_harmonic,
+                "is_core": other_planet in score_targets,
+            })
+
+        # Сортируем: основные планеты/углы первыми, затем по точности орбиса
+        ruler_aspects.sort(key=lambda a: (not a.get("is_core", False), a.get("orb", 99.0)))
 
         # 4. Расчет house_tension_score и tension_level
         # Напряженные аспекты формируют стресс дома, гармоничные смягчают

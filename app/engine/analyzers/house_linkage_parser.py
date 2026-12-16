@@ -98,10 +98,25 @@ def build_narrative(subject: int, context: int, is_mutual_reception: bool = Fals
     return base
 
 
+SIGN_RULERS_TRADITIONAL: Dict[str, str] = {
+    "sco": "Mars", "scorpio": "Mars",
+    "aqu": "Saturn", "aquarius": "Saturn",
+    "pis": "Jupiter", "pisces": "Jupiter",
+}
+
+
+def get_co_ruler_planet_for_sign(sign: str) -> Optional[str]:
+    if not sign:
+        return None
+    s = str(sign).lower().strip()
+    return SIGN_RULERS_TRADITIONAL.get(s) or SIGN_RULERS_TRADITIONAL.get(s[:3])
+
+
 class HouseLink(BaseModel):
     subject_house: int = Field(..., description="Какой сферой управляем (1..12)")
     context_house: int = Field(..., description="Где она физически реализуется (1..12)")
     ruler_planet: str = Field(..., description="Планета-управитель куспида subject_house")
+    co_ruler_planet: Optional[str] = Field(None, description="Соуправитель куспида (традиционный)")
     is_mutual_reception: bool = Field(False, description="True, если Управитель A в B, а Управитель B в A")
     narrative_prompt: str = Field(..., description="Сгенерированная инструкция для LLM")
     cusp_sign: Optional[str] = Field(None, description="Знак на куспиде subject_house")
@@ -160,6 +175,7 @@ class HouseLinkageParser:
                 "subject_house": subject_house,
                 "context_house": context_house,
                 "ruler_planet": ruler_planet,
+                "co_ruler_planet": get_co_ruler_planet_for_sign(cusp_sign),
                 "cusp_sign": cusp_sign,
                 "ruler_sign": ruler_sign
             }
@@ -194,6 +210,7 @@ class HouseLinkageParser:
                 subject_house=item["subject_house"],
                 context_house=item["context_house"],
                 ruler_planet=item["ruler_planet"],
+                co_ruler_planet=item.get("co_ruler_planet"),
                 is_mutual_reception=is_mr,
                 narrative_prompt=narrative,
                 cusp_sign=item["cusp_sign"],
