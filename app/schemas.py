@@ -85,9 +85,11 @@ class RelocationRequest(NatalChartRequest):
     target_lat: float
     target_lon: float
     city_name: str
+    goal_key: Optional[str] = None
 
 class BulkRelocationRequest(NatalChartRequest):
-    coordinates: List[dict] # Ожидаем [{"lat": x, "lon": y}, ...]
+    coordinates: List[dict] # Ожидаем [{"lat": x, "lon": y, "name": ...}, ...]
+    goal_key: Optional[str] = None
 
 class CheckPointRequest(NatalChartRequest):
     target_lat: float
@@ -137,5 +139,33 @@ class SearchBestCitiesRequest(BaseModel):
     goal_key: Optional[str] = Field("career_and_business", description="Ключ цели (love_and_marriage, career_and_business, relocation_and_home, education_and_spirituality, health_and_vitality, wealth_and_money, travel_and_adventure)")
     top_n: Optional[int] = Field(5, description="Количество лучших городов")
     country_codes: Optional[List[str]] = Field(None, description="Список ISO кодов стран для фильтрации (например ['RU', 'US'])")
+    region: Optional[str] = Field(None, description="Макрорегион (world, europe, cis, asia, middle_east, north_america, latin_america, oceania, africa)")
+    mode: Optional[str] = Field("best", description="Режим поиска: best, caution или country_check")
+
+
+class CountryRankingsRequest(BaseModel):
+    person: NatalChartRequest = Field(..., description="Базовые данные натальной карты")
+    goal_key: Optional[str] = Field("all", description="Сфера или фильтр (all, money, love, home, health, travel, intellect, spirit, karma)")
+    region: Optional[str] = Field("world", description="Макрорегион (world, europe, cis, asia, middle_east, north_america, latin_america, oceania, africa)")
+    country_code: Optional[str] = Field(None, description="ISO-2 код выбранной страны (например RU, AE, ES)")
+
+
+class VacationResortsRequest(BaseModel):
+    person: NatalChartRequest = Field(..., description="Базовые данные натальной карты")
+    vacation_type: Optional[str] = Field("beach", description="Тип отдыха: beach, romantic, spa_retreat, city_break, mountains_active")
+    month: Optional[int] = Field(None, description="Месяц поездки 1..12 (опционально)")
+    region: Optional[str] = Field("world", description="Регион: world, cis_russia, europe, middle_east, asia, islands, americas, africa")
+
+
+class SolarVacationResortsRequest(BaseModel):
+    person: NatalChartRequest = Field(..., description="Базовые данные натальной карты")
+    solar_year: int = Field(..., description="Целевой год Соляра")
+    base_lat: Optional[float] = Field(None, description="Широта текущего города")
+    base_lon: Optional[float] = Field(None, description="Долгота текущего города")
+    base_city: Optional[str] = Field("Home", description="Название текущего города")
+    goal: Optional[str] = Field("all", description="Цель года: all, career_money, love, health_energy, joy_travel")
+    region: Optional[str] = Field("world", description="Регион: world, cis_russia, europe, middle_east, asia, islands, americas, africa")
+    month: Optional[int] = Field(None, description="Месяц поездки 1..12 (по умолчанию месяц дня рождения)")
+    precession_corrected: Optional[bool] = Field(False, description="Учет прецессии")
 
 

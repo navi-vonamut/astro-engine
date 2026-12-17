@@ -1182,38 +1182,107 @@ class KerykeionEngine:
         return result
 
     # === ГЛАВНЫЙ МЕТОД ПОИСКА ЛУЧШИХ ГОРОДОВ (ASTRO-RELOCATION) ===
-    def search_best_cities(self, natal_inp: BirthInput, goal_key: str = "career_and_business", top_n: int = 5, country_codes: Optional[List[str]] = None) -> Dict[str, Any]:
-        import os
-        import json
+    def search_best_cities(
+        self,
+        natal_inp: BirthInput,
+        goal_key: str = "career_and_business",
+        top_n: int = 5,
+        country_codes: Optional[List[str]] = None,
+        region: Optional[str] = None,
+        mode: str = "best",
+        precomputed_acg: Optional[Dict[str, Any]] = None,
+        precomputed_ls: Optional[Dict[str, Any]] = None,
+        precomputed_parans: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
         from app.engine.analyzers.astro_goals_matrix import get_goal_profile
-        from app.engine.geo_engine import GeoAstroEngine
-        
-        print(f"\n[ENGINE START] Search Best Cities for {natal_inp.name} | Goal: {goal_key} | Countries: {country_codes}")
-        
-        # 1. Получаем профиль цели из матрицы
+        from app.engine.core.utils import get_utc_jd_from_input
+        from app.engine.geo_engine import (
+            GeoAstroEngine,
+            RELOCATION_ALGO_VERSION,
+            _KARMIC_EXTRA_PLANETS,
+            normalize_atlas_goal,
+        )
+        from app.geo.regions import get_macroregion, normalize_region
+
+        geo_engine = GeoAstroEngine()
+        mode_norm = str(mode or "best").strip().lower()
+        goal_norm = normalize_atlas_goal(goal_key)
+        region_norm = normalize_region(region) if region else "world"
+
+        # Режимы Атласа стран: caution (зоны осторожности) и country_check (проверка статуса страны / нейтральный фон)
+        if mode_norm in ("caution", "country_check"):
+            cc_arg = country_codes[0].upper() if country_codes and len(country_codes) > 0 else None
+            atlas = geo_engine.build_country_rankings(
+                inp=natal_inp,
+                goal_key=goal_norm,
+                region=region_norm,
+                country_code=cc_arg,
+            )
+            if mode_norm == "caution":
+                caution_cities = (atlas.get("caution_zones") or {}).get("top_cities", [])[:top_n]
+                if country_codes:
+                    up = {c.upper() for c in country_codes}
+                    caution_cities = [c for c in caution_cities if c.get("country_code") in up]
+                return {
+                    "meta": {
+                        "type": "caution_zones_search",
+                        "mode": "caution",
+                        "algo_version": RELOCATION_ALGO_VERSION,
+                        "goal_key": goal_norm,
+                        "region": region_norm,
+                        "country_filters": country_codes,
+                    },
+                    "top_cities": caution_cities,
+                    "caution_zones": atlas.get("caution_zones"),
+                }
+
+            sel = atlas.get("selected_country") or {}
+            return {
+                "meta": {
+                    "type": "country_check",
+                    "mode": "country_check",
+                    "algo_version": RELOCATION_ALGO_VERSION,
+                    "goal_key": goal_norm,
+                    "region": region_norm,
+                    "country_code": sel.get("country_code"),
+                    "country_status": sel.get("status"),
+                    "is_neutral_background": sel.get("is_neutral_background", False),
+                    "best_sphere": sel.get("best_sphere"),
+                    "strong_cities_count": sel.get("strong_cities_count", 0),
+                },
+                "selected_country": sel,
+                "top_cities": (sel.get("cities") or [])[:top_n],
+                "top_countries": atlas.get("top_countries", []),
+            }
+
+        # 1. Получаем профиль цели из матрицы (исключая астероиды вне режима karma)
         profile = get_goal_profile(goal_key)
-        target_planets = profile.get("target_planets", [])
+        raw_target_planets = list(profile.get("target_planets", []))
+        if goal_norm != "karma":
+            target_planets = [p for p in raw_target_planets if p not in _KARMIC_EXTRA_PLANETS]
+        else:
+            target_planets = raw_target_planets
         malefics = profile.get("avoid_hard_aspects_from", [])
-        
-        # 2. Строим полную натальную карту (lite=False, чтобы получить аспекты)
-        natal_chart = self.natal(natal_inp, lite=False)
-        natal_aspects = natal_chart.get("aspects", [])
-        
+
+        # 2. Строим лёгкую натальную карту (lite=True) и только аспекты без тяжёлых анализаторов
+        natal_chart = self.natal(natal_inp, lite=True)
+        jd_ut = get_utc_jd_from_input(natal_inp)
+        natal_aspects = calculate_natal_aspects(natal_chart.get("planets", []), jd_ut)
+
         # 3. SAFETY CHECK: Ищем пораженные целевые планеты в натале
         afflicted_planets = set()
         safety_warnings = []
-        
+
         for asp in natal_aspects:
             if asp["type"] in ["square", "opposition"]:  # Нас волнуют только жесткие аспекты
                 p1, p2 = asp["p1"], asp["p2"]
-                # Если целевая планета поражена малефиком из списка avoid_hard_aspects_from
                 if p1 in target_planets and p2 in malefics:
                     afflicted_planets.add(p1)
                     safety_warnings.append(f"Planet {p1} is afflicted by {p2} ({asp['type']}). Lines of {p1} are considered risky and excluded from scoring.")
                 elif p2 in target_planets and p1 in malefics:
                     afflicted_planets.add(p2)
                     safety_warnings.append(f"Planet {p2} is afflicted by {p1} ({asp['type']}). Lines of {p2} are considered risky and excluded from scoring.")
-                    
+
         # 4. Загружаем базу городов (используя кэшированный модуль app.geo.cities)
         from app.geo.cities import get_major_cities
         cities = get_major_cities()
@@ -1221,29 +1290,29 @@ class KerykeionEngine:
             print("[ENGINE ERROR] Failed to load major_cities from app.geo.cities")
             return {"error": "Cities database not found"}
 
-            
-        # 🔥 НОВОЕ: Фильтрация по странам (ускоряет работу в десятки раз)
+        # Фильтрация по странам и/или макрорегиону
         if country_codes:
-            # Переводим в верхний регистр для надежности
-            upper_codes = [code.upper() for code in country_codes]
+            upper_codes = {code.upper() for code in country_codes}
             cities = [c for c in cities if c.get("country") in upper_codes]
-            
-            if not cities:
-                return {
-                    "meta": {
-                        "type": "best_cities_search",
-                        "error": "No cities found in the specified countries."
-                    },
-                    "top_cities": []
-                }
-        
-        # 5. Генерируем сырые линии ACG, LS и широтные параны через гео-движок
-        from app.engine.core.utils import get_utc_jd_from_input
-        geo_engine = GeoAstroEngine()
-        acg_data = geo_engine.get_astrocartography_lines(natal_inp)
-        ls_data = geo_engine.get_local_space_lines(natal_inp)
-        jd_ut = get_utc_jd_from_input(natal_inp)
-        parans = geo_engine.calculate_parans(jd_ut)
+        elif region_norm != "world":
+            cities = [c for c in cities if get_macroregion(c.get("country")) == region_norm]
+
+        if not cities:
+            return {
+                "meta": {
+                    "type": "best_cities_search",
+                    "algo_version": RELOCATION_ALGO_VERSION,
+                    "region": region_norm,
+                    "country_filters": country_codes,
+                    "error": "No cities found in the specified countries or region.",
+                },
+                "top_cities": [],
+            }
+
+        # 5. Генерируем (или переиспользуем) сырые линии ACG, LS и широтные параны
+        acg_data = precomputed_acg if precomputed_acg is not None else geo_engine.get_astrocartography_lines(natal_inp)
+        ls_data = precomputed_ls if precomputed_ls is not None else geo_engine.get_local_space_lines(natal_inp)
+        parans = precomputed_parans if precomputed_parans is not None else geo_engine.calculate_parans(jd_ut)
 
         # 6. Вызываем первичный скоринг из geo_engine (с учетом паранов и пораженных планет)
         raw_cities = geo_engine.calculate_city_scores_combined(
@@ -1257,10 +1326,15 @@ class KerykeionEngine:
             afflicted_planets=afflicted_planets,
         )
 
-        # 7. Применяем Safety Check: фильтруем аспекты пораженных планет и пересчитываем баллы
+        # 7. Применяем Safety Check: фильтруем аспекты пораженных планет и астероидов (если не karma)
         safe_cities = []
         for city in raw_cities:
-            safe_aspects = [asp for asp in city.get("aspects", []) if asp["planet"] not in afflicted_planets]
+            safe_aspects = [
+                asp
+                for asp in city.get("aspects", [])
+                if asp["planet"] not in afflicted_planets
+                and (goal_norm == "karma" or asp["planet"] not in _KARMIC_EXTRA_PLANETS)
+            ]
 
             if not safe_aspects:
                 continue
@@ -1297,9 +1371,10 @@ class KerykeionEngine:
         # Предупреждения по напряженным паранам в Топ-N
         for city in top_cities:
             for p in city.get("parans") or []:
-                if p.get("tone") == "challenging":
+                if (p.get("nature") or p.get("tone")) in ("challenging", "tense"):
                     warn_msg = (
-                        f"Paran {p['p1']} {p['angle1']} x {p['p2']} {p['angle2']} "
+                        f"Paran {p.get('planet_a') or p.get('p1')} {p.get('angle_a') or p.get('angle1')} x "
+                        f"{p.get('planet_b') or p.get('p2')} {p.get('angle_b') or p.get('angle2')} "
                         f"near {city['name']} ({p['delta_km']} km) involves a challenging planet for {goal_key}."
                     )
                     if warn_msg not in safety_warnings:
@@ -1308,6 +1383,7 @@ class KerykeionEngine:
         return {
             "meta": {
                 "type": "best_cities_search",
+                "algo_version": RELOCATION_ALGO_VERSION,
                 "goal_key": goal_key,
                 "goal_name": profile.get("name", ""),
                 "target_person": natal_inp.name,

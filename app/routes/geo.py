@@ -4,14 +4,15 @@ from typing import List
 from app.deps import verify_internal_api_key
 from app.engine.core.models import BirthInput
 from app.engine.core.utils import get_utc_jd_from_input
-from app.engine.geo_engine import GeoAstroEngine
+from app.engine.geo_engine import GeoAstroEngine, RELOCATION_ALGO_VERSION
 from app.engine.kerykeion_engine import KerykeionEngine
 from app.geo.cities import get_major_cities  # Нужен для Astrocartography-Full
 
 from app.schemas import (
     NatalChartRequest, RelocationRequest, 
     BulkRelocationRequest, CheckPointRequest,
-    SearchBestCitiesRequest
+    SearchBestCitiesRequest, CountryRankingsRequest,
+    VacationResortsRequest, SolarVacationResortsRequest
 )
 
 
@@ -54,6 +55,7 @@ async def calculate_full_map(req: NatalChartRequest, api_key: str = Depends(veri
 
         return {
             "status": "success",
+            "algo_version": RELOCATION_ALGO_VERSION,
             "lines": map_data,
             "ls_data": ls_data,
             "cities": scored_cities,
@@ -95,11 +97,13 @@ async def calculate_local_space(req: NatalChartRequest, api_key: str = Depends(v
 async def evaluate_city(req: RelocationRequest, api_key: str = Depends(verify_internal_api_key)):
     try:
         inp = to_birth_input(req) # Используем ту же схему (работает благодаря наследованию)
-        raw_data = geo_engine.get_relocation_raw_data(inp, req.target_lat, req.target_lon, req.city_name)
-        parans = geo_engine.calculate_parans(get_utc_jd_from_input(inp))
-        matched_parans, parans_count = geo_engine.match_parans_for_latitude(parans, req.target_lat, limit=5)
-        raw_data["parans"] = matched_parans
-        raw_data["parans_count"] = parans_count
+        raw_data = geo_engine.get_relocation_raw_data(
+            inp,
+            req.target_lat,
+            req.target_lon,
+            req.city_name,
+            goal_key=getattr(req, "goal_key", None),
+        )
         return {"status": "success", "data": raw_data}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -108,7 +112,11 @@ async def evaluate_city(req: RelocationRequest, api_key: str = Depends(verify_in
 async def evaluate_cities_bulk(req: BulkRelocationRequest, api_key: str = Depends(verify_internal_api_key)):
     try:
         inp = to_birth_input(req)
-        raw_data_list = geo_engine.get_bulk_relocation_raw(inp, req.coordinates)
+        raw_data_list = geo_engine.get_bulk_relocation_raw(
+            inp,
+            req.coordinates,
+            goal_key=getattr(req, "goal_key", None),
+        )
         return {"status": "success", "data": raw_data_list}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -155,7 +163,7 @@ async def local_space_chart_route(req: NatalChartRequest, api_key: str = Depends
 # =================================================================
 @router.post("/search-best-cities")
 async def search_best_cities_route(req: SearchBestCitiesRequest, api_key: str = Depends(verify_internal_api_key)):
-    """Ищет лучшие города для релокации с учетом целей пользователя и Safety Check"""
+    """Ищет лучшие города для релокации с учетом целей пользователя, страны, региона и Safety Check"""
     try:
         inp = to_birth_input(req.person)
         engine = KerykeionEngine()
@@ -163,10 +171,70 @@ async def search_best_cities_route(req: SearchBestCitiesRequest, api_key: str = 
             natal_inp=inp,
             goal_key=req.goal_key or "career_and_business",
             top_n=req.top_n or 5,
-            country_codes=req.country_codes
+            country_codes=req.country_codes,
+            region=req.region,
+            mode=req.mode or "best",
         )
         return {"status": "success", "data": result}
     except Exception as e:
         print(f"❌ ERROR in /geo/search-best-cities: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/country-rankings")
+async def country_rankings_route(req: CountryRankingsRequest, api_key: str = Depends(verify_internal_api_key)):
+    """Атлас стран: агрегация 5000+ городов по странам, макрорегионам, зонам осторожности и нейтральному фону"""
+    try:
+        inp = to_birth_input(req.person)
+        data = geo_engine.build_country_rankings(
+            inp=inp,
+            goal_key=req.goal_key or "all",
+            region=req.region or "world",
+            country_code=req.country_code,
+        )
+        return {"status": "success", "data": data}
+    except Exception as e:
+        print(f"❌ ERROR in /geo/country-rankings: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/vacation-resorts")
+async def vacation_resorts_route(req: VacationResortsRequest, api_key: str = Depends(verify_internal_api_key)):
+    """Отпуск и курорты: отпускные веса планет, сезонность по месяцам и зоны осторожности по ~200+ курортам"""
+    try:
+        inp = to_birth_input(req.person)
+        data = geo_engine.build_vacation_resorts(
+            inp=inp,
+            vacation_type=req.vacation_type or "beach",
+            month=req.month,
+            region=req.region or "world",
+        )
+        return {"status": "success", "data": data}
+    except Exception as e:
+        print(f"❌ ERROR in /geo/vacation-resorts: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/solar-vacation-resorts")
+async def solar_vacation_resorts_route(req: SolarVacationResortsRequest, api_key: str = Depends(verify_internal_api_key)):
+    """Где встретить Соляр: пересчёт сетки домов Соляра и натальных ACG-линий для ~200+ курортов"""
+    try:
+        inp = to_birth_input(req.person)
+        b_lat = req.base_lat if req.base_lat is not None else float(inp.lat)
+        b_lon = req.base_lon if req.base_lon is not None else float(inp.lon)
+        data = geo_engine.build_solar_vacation_resorts(
+            inp=inp,
+            solar_year=int(req.solar_year),
+            base_lat=float(b_lat),
+            base_lon=float(b_lon),
+            base_city=req.base_city or "Home",
+            goal=req.goal or "all",
+            region=req.region or "world",
+            month=req.month,
+            precession_corrected=bool(req.precession_corrected),
+        )
+        return {"status": "success", "data": data}
+    except Exception as e:
+        print(f"❌ ERROR in /geo/solar-vacation-resorts: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
