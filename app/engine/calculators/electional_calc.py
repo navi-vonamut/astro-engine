@@ -501,6 +501,8 @@ def calculate_electional_score(
 
     best_harm: Optional[Tuple[float, str]] = None
     best_tense: Optional[Tuple[float, str]] = None
+    harm_hits: List[Tuple[float, str]] = []
+    tense_hits: List[Tuple[float, str]] = []
 
     for a in aspects:
         p1 = a["p1"]
@@ -508,16 +510,32 @@ def calculate_electional_score(
         t = (a.get("type") or "").lower()
         orb = float(a.get("orb", 99.0))
         if {p1, p2} & prim:
+            code = f"{p1.lower()}_{t}_{p2.lower()}"
             if t in harmonious_types:
-                score += cfg["harm_weight"]
-                code = f"{p1.lower()}_{t}_{p2.lower()}"
-                if best_harm is None or orb < best_harm[0]:
-                    best_harm = (orb, code)
+                harm_hits.append((orb, code))
             elif t in tense_types:
-                score -= cfg["tense_weight"]
-                code = f"{p1.lower()}_{t}_{p2.lower()}"
-                if best_tense is None or orb < best_tense[0]:
-                    best_tense = (orb, code)
+                tense_hits.append((orb, code))
+
+    harm_hits.sort(key=lambda item: item[0])
+    tense_hits.sort(key=lambda item: item[0])
+
+    diminishing = (1.0, 0.65, 0.40, 0.20)
+    harm_bonus = 0.0
+    for idx, hit in enumerate(harm_hits):
+        mult = diminishing[idx] if idx < len(diminishing) else 0.10
+        harm_bonus += cfg["harm_weight"] * mult
+    score += min(14.0, harm_bonus)
+
+    tense_penalty = 0.0
+    for idx, hit in enumerate(tense_hits):
+        mult = diminishing[idx] if idx < len(diminishing) else 0.15
+        tense_penalty += cfg["tense_weight"] * mult
+    score -= min(24.0, tense_penalty)
+
+    if harm_hits:
+        best_harm = harm_hits[0]
+    if tense_hits:
+        best_tense = tense_hits[0]
 
     if best_harm:
         positive_factors.insert(0, best_harm[1])
@@ -527,7 +545,7 @@ def calculate_electional_score(
     if not positive_factors:
         positive_factors.append("clean_transit_sky")
 
-    return max(15, min(99, int(round(score)))), positive_factors[:4], stop_factors[:4]
+    return max(15, min(88, int(round(score)))), positive_factors[:4], stop_factors[:4]
 
 
 def _prepare_natal_context(natal_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -566,6 +584,7 @@ def _prepare_natal_context(natal_data: Dict[str, Any]) -> Optional[Dict[str, Any
         return {
             "houses": natal_houses,
             "points": natal_points,
+            "house_system": hs_cfg.house_system_code,
         }
     except Exception:
         return None
@@ -764,10 +783,11 @@ def run_electional_search(
     lon: float,
     tz: str,
     category: str = "business",
+    house_system: str = "P",
     natal_data: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    Fast pure-Swiss-Ephemeris electional timing engine (<150ms for 30 days):
+    Fast pure-Swiss-Ephemeris electional timing engine (<190ms up to 90 days):
     - Daily planetary positions, lunar phase, Via Combusta & retrogrades
     - Exact Void-of-Course Moon intervals (in event city's local time)
     - 2-hour Golden Windows for Top-5 days
@@ -782,9 +802,9 @@ def run_electional_search(
     if end_dt < start_dt:
         start_dt, end_dt = end_dt, start_dt
 
-    delta = min((end_dt - start_dt).days, 60)
+    delta = min((end_dt - start_dt).days, 90)
 
-    hs_cfg = determine_house_system(latitude=float(lat), preferred_system="P")
+    hs_cfg = determine_house_system(latitude=float(lat), preferred_system=house_system or "P")
     h_sys_byte = ("A" if hs_cfg.house_system_code == "E" else hs_cfg.house_system_code).encode("ascii")
 
     # Compute UTC range & exact Void of Course intervals once for the whole span
@@ -954,9 +974,12 @@ def run_electional_search(
         # 6. Optional Personal Natal Overlay
         personal_score = 0
         natal_hits: List[Dict[str, Any]] = []
+        natal_caution = False
         final_score = base_score
         if natal_ctx is not None:
             personal_score, natal_hits = _evaluate_natal_overlay(natal_ctx, body_lons, cat)
+            has_malefic_hard = any(h.get("type") == "malefic_hard" for h in natal_hits)
+            natal_caution = (personal_score < 0) or has_malefic_hard
             final_score = max(10, min(99, base_score + personal_score))
 
         day_offsets[date_str] = (
@@ -980,6 +1003,7 @@ def run_electional_search(
                 "is_mars_retro": "Mars" in retrograde_planets,
                 "base_score": base_score,
                 "personal_score": personal_score,
+                "natal_caution": natal_caution,
                 "natal_hits": natal_hits,
                 "score": final_score,
                 "quality_score": final_score,
@@ -993,8 +1017,20 @@ def run_electional_search(
         )
 
     # 7. Compute 2-hour Golden Windows for Top-5 days by score
-    ranked = sorted(days_analysis, key=lambda item: item["score"], reverse=True)
-    for top_day in ranked[:5]:
+    # Always prioritize non-VoC days (is_voc_day == False), and when natal overlay is enabled,
+    # prioritize days with personal_score >= 0 & no malefic hard hits; fall back only if < 5 clean days exist.
+    ranked = sorted(
+        days_analysis,
+        key=lambda item: (
+            1 if item["is_voc_day"] else 0,
+            1 if (natal_ctx is not None and item["natal_caution"]) else 0,
+            -int(item["score"]),
+            -int(item.get("personal_score") or 0),
+            str(item.get("date") or ""),
+        ),
+    )
+    for idx_top, top_day in enumerate(ranked[:5], start=1):
+        top_day["top_rank"] = idx_top
         d_str = top_day["date"]
         off_h, voc_mins, noon_b = day_offsets[d_str]
         top_day["best_window"] = _compute_best_two_hour_window(
@@ -1011,11 +1047,13 @@ def run_electional_search(
     return {
         "meta": {
             "type": "electional_search",
-            "algo_version": "electional_v2_swisseph",
+            "algo_version": "elec_v4",
             "category": cat,
             "start_date": norm_date(start_date),
             "end_date": end_dt_actual.strftime("%Y-%m-%d"),
             "location": {"lat": float(lat), "lon": float(lon)},
+            "house_system": hs_cfg.house_system_code,
+            "natal_house_system": natal_ctx.get("house_system") if natal_ctx else None,
             "has_natal_overlay": natal_ctx is not None,
             "top_dates": [d["date"] for d in ranked[:5]],
         },

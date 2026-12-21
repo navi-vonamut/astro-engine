@@ -2,6 +2,7 @@ import swisseph as swe
 import datetime
 from app.engine.core.models import BirthInput
 from app.engine.core.utils import parse_ymd, parse_hm, get_utc_jd_from_input, resolve_tz_offset_hours
+from app.engine.analyzers.house_system_router import determine_house_system
 
 def get_utc_jd(inp: BirthInput) -> float:
     """Превращает вводные данные в Julian Day (UTC) (поддерживает и IANA, и фиксированный UTC-оффсет)."""
@@ -64,12 +65,15 @@ def calculate_solar_return_input(natal_inp: BirthInput, year: int, loc_lat: floa
     solar_date_str = dt_base.strftime("%Y-%m-%d")
     solar_time_str = dt_base.strftime("%H:%M:%S")
     
-    # Возвращаем готовый инпут для движка
+    # Возвращаем готовый инпут для движка (с учётом Whole Sign при |lat| >= 60°)
+    loc_hs = determine_house_system(latitude=float(loc_lat), preferred_system=natal_inp.house_system or "P")
     return BirthInput(
         name=f"Solar {year}",
         date=solar_date_str,
         time=solar_time_str,
         tz=loc_tz,
         lat=loc_lat,
-        lon=loc_lon
+        lon=loc_lon,
+        house_system=loc_hs.house_system_code,
+        node_type=natal_inp.node_type or "true",
     )

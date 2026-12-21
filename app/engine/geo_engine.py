@@ -26,7 +26,8 @@ from app.geo.regions import (
     resolve_country_code_from_coords,
 )
 
-RELOCATION_ALGO_VERSION = "reloc_v6"
+RELOCATION_ALGO_VERSION = "reloc_v7"
+LS_ALGO_VERSION = "ls_v5"
 VACATION_ALGO_VERSION = "vac_v1"
 SOLAR_VACATION_ALGO_VERSION = "solar_vac_v1"
 
@@ -115,17 +116,110 @@ def _get_atlas_goal_spec(goal_norm: str) -> Tuple[Set[str], Set[str]]:
     return planets, angles
 
 _BENEFIC_PRIORITY_WEIGHT: Dict[str, float] = {
-    "Jupiter": 1.35,
-    "Venus": 1.30,
-    "Sun": 1.25,
-    "Moon": 1.15,
+    "Jupiter": 1.45,
+    "Venus": 1.40,
+    "Sun": 1.30,
+    "Moon": 1.22,
     "Mercury": 1.10,
-    "Uranus": 0.95,
-    "Mars": 0.90,
-    "Neptune": 0.90,
-    "Saturn": 0.80,
-    "Pluto": 0.80,
+    "Neptune": 0.85,
+    "Uranus": 0.65,
+    "Mars": 0.65,
+    "Saturn": 0.58,
+    "Pluto": 0.55,
 }
+
+
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r_earth = 6371.0
+    p1 = math.radians(float(lat1))
+    p2 = math.radians(float(lat2))
+    dp = math.radians(float(lat2) - float(lat1))
+    dl = math.radians(float(lon2) - float(lon1))
+    a = math.sin(dp * 0.5) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl * 0.5) ** 2
+    return 2.0 * r_earth * math.asin(min(1.0, math.sqrt(max(0.0, a))))
+
+
+def select_diversified_top_cities(
+    cities_sorted: List[Dict[str, Any]],
+    limit: int = 5,
+    max_per_country: int = 1,
+    min_distance_km: float = 800.0,
+    max_per_aspect_pair: int = 2,
+    primary_pop_threshold: int = 500_000,
+    secondary_pop_threshold: int = 200_000,
+    allow_small_fallback: bool = True,
+) -> List[Dict[str, Any]]:
+    """Greedy selection enforcing country diversity, 800km spacing, aspect-pair cap, and population tiers."""
+    if not cities_sorted or limit <= 0:
+        return []
+
+    selected: List[Dict[str, Any]] = []
+    selected_ids: Set[int] = set()
+    country_counts: Dict[str, int] = {}
+    pair_counts: Dict[Tuple[str, str], int] = {}
+
+    def _main_pair(city: Dict[str, Any]) -> Optional[Tuple[str, str]]:
+        aspects = city.get("aspects") or []
+        if not aspects:
+            return None
+        first = aspects[0]
+        if isinstance(first, dict):
+            pl, ang = first.get("planet"), first.get("angle")
+        elif isinstance(first, (list, tuple)) and len(first) >= 2:
+            pl, ang = first[0], first[1]
+        else:
+            return None
+        if pl and ang:
+            return (str(pl), str(ang))
+        return None
+
+    def _can_pick(city: Dict[str, Any]) -> bool:
+        cc = str(city.get("country") or "").strip().upper()
+        if max_per_country > 0 and cc and country_counts.get(cc, 0) >= max_per_country:
+            return False
+
+        pair = _main_pair(city)
+        if max_per_aspect_pair > 0 and pair and pair_counts.get(pair, 0) >= max_per_aspect_pair:
+            return False
+
+        if min_distance_km > 0.0 and selected:
+            try:
+                lat1 = float(city["lat"])
+                lon1 = float(city["lon"])
+            except (KeyError, TypeError, ValueError):
+                return False
+            for existing in selected:
+                if _haversine_km(lat1, lon1, float(existing["lat"]), float(existing["lon"])) < min_distance_km:
+                    return False
+        return True
+
+    def _run_pass(min_pop: int) -> None:
+        for idx, city in enumerate(cities_sorted):
+            if len(selected) >= limit:
+                return
+            if idx in selected_ids:
+                continue
+            pop = int(city.get("population") or 0)
+            if pop < min_pop:
+                continue
+            if not _can_pick(city):
+                continue
+            selected.append(city)
+            selected_ids.add(idx)
+            cc = str(city.get("country") or "").strip().upper()
+            if cc:
+                country_counts[cc] = country_counts.get(cc, 0) + 1
+            pair = _main_pair(city)
+            if pair:
+                pair_counts[pair] = pair_counts.get(pair, 0) + 1
+
+    _run_pass(primary_pop_threshold)
+    if len(selected) < limit:
+        _run_pass(secondary_pop_threshold)
+    if len(selected) < limit and allow_small_fallback:
+        _run_pass(0)
+
+    return selected
 
 _SPHERE_SCORE_RULES: Dict[str, Dict[str, Any]] = {
     "career_money": {
@@ -611,6 +705,54 @@ class GeoAstroEngine:
     # ==========================================
     # 2. LOCAL SPACE
     # ==========================================
+    _COMPASS_DIRS_8: Tuple[str, ...] = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+    _COMPASS_PLANETS_ORDER: Tuple[str, ...] = (
+        "Sun", "Moon", "Mercury", "Venus", "Mars",
+        "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto",
+    )
+    _COMPASS_META: Dict[str, Tuple[str, str, str]] = {
+        "Sun": ("career_office", "benefic", "living_study_focal"),
+        "Moon": ("rest_home", "benefic", "bedroom_kitchen_cozy"),
+        "Mercury": ("career_office", "neutral", "desk_comms_books"),
+        "Venus": ("love_bedroom", "benefic", "bedroom_art_beauty"),
+        "Mars": ("caution", "tense", "gym_action_sharp"),
+        "Jupiter": ("money_wealth", "benefic", "wealth_travel_expansion"),
+        "Saturn": ("caution", "tense", "storage_structure_discipline"),
+        "Uranus": ("creativity", "neutral", "tech_innovation_change"),
+        "Neptune": ("rest_home", "neutral", "meditation_sleep_water"),
+        "Pluto": ("caution", "tense", "deep_declutter_power"),
+    }
+
+    @classmethod
+    def _classify_ls_group(cls, name: str) -> str:
+        if name in _GENERAL_CORE_PLANETS:
+            return "core"
+        if name in ("Ascendant", "Medium_Coeli"):
+            return "angles"
+        return "asteroids_nodes"
+
+    def build_compass_sectors(self, ls_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Формирует 10-планетный список секторов Астро-Фэншуй (0°–360°) для квартиры и района."""
+        sectors: List[Dict[str, Any]] = []
+        for p_name in self._COMPASS_PLANETS_ORDER:
+            p_entry = ls_data.get(p_name)
+            if not isinstance(p_entry, dict) or "azimuth" not in p_entry:
+                continue
+            az = float(p_entry["azimuth"]) % 360.0
+            opp = (az + 180.0) % 360.0
+            dir_idx = int(((az + 22.5) % 360.0) // 45.0) % 8
+            sphere_tag, nature, room_zone_key = self._COMPASS_META[p_name]
+            sectors.append({
+                "planet": p_name,
+                "azimuth_deg": round(az, 2),
+                "opposite_deg": round(opp, 2),
+                "compass_dir": self._COMPASS_DIRS_8[dir_idx],
+                "sphere_tag": sphere_tag,
+                "nature": nature,
+                "room_zone_key": room_zone_key,
+            })
+        return sectors
+
     @measure_time
     def get_local_space_lines(self, inp: BirthInput, include_paths: bool = True) -> Dict[str, Any]:
         jd = get_utc_jd_from_input(inp)
@@ -646,7 +788,12 @@ class GeoAstroEngine:
                     forward = generate_geodesic_path(inp.lat, inp.lon, az_north, 20000)
                     reverse = generate_geodesic_path(inp.lat, inp.lon, (az_north + 180) % 360, 20000)
 
-                    lines[name] = {"azimuth": round(az_north, 4), "forward_paths": forward, "reverse_paths": reverse}
+                    lines[name] = {
+                        "azimuth": round(az_north, 4),
+                        "group": self._classify_ls_group(name),
+                        "forward_paths": forward,
+                        "reverse_paths": reverse,
+                    }
             except Exception as e: print(f"❌ Error Angles: {e}")
 
         # Планеты
@@ -659,14 +806,17 @@ class GeoAstroEngine:
                 res_az = swe.azalt(jd, swe.EQU2HOR, observer_coords, 0.0, 0.0, planet_coords)
                 az_north = (res_az[0] + 180.0) % 360.0
 
-            except Exception as e: continue
+            except Exception:
+                continue
 
+            entry = {
+                "azimuth": round(az_north, 4),
+                "group": self._classify_ls_group(p_name),
+            }
             if include_paths:
-                forward = generate_geodesic_path(inp.lat, inp.lon, az_north, 20000)
-                reverse = generate_geodesic_path(inp.lat, inp.lon, (az_north + 180) % 360, 20000)
-                lines[p_name] = {"azimuth": round(az_north, 4), "forward_paths": forward, "reverse_paths": reverse}
-            else:
-                lines[p_name] = {"azimuth": round(az_north, 4)}
+                entry["forward_paths"] = generate_geodesic_path(inp.lat, inp.lon, az_north, 20000)
+                entry["reverse_paths"] = generate_geodesic_path(inp.lat, inp.lon, (az_north + 180) % 360, 20000)
+            lines[p_name] = entry
 
         return lines
 
@@ -857,13 +1007,14 @@ class GeoAstroEngine:
                 if target_planets and planet not in target_planets:
                     continue
                 layer_tag = "core" if planet in _GENERAL_CORE_PLANETS else "karma_extra"
+                ls_mult = _BENEFIC_PRIORITY_WEIGHT.get(planet, 1.0) if not goal_key else 1.0
                 planet_az = float(p_data["azimuth"])
                 diff_fwd = np.abs(((bearings_deg - planet_az + 180.0) % 360.0) - 180.0)
                 diff_rev = np.abs(((bearings_deg - ((planet_az + 180.0) % 360.0) + 180.0) % 360.0) - 180.0)
 
                 fwd_hits = np.where(diff_fwd <= LS_ORB_DEGREES)[0]
                 if compact:
-                    s_fwd = (50.0 * (1.0 - diff_fwd[fwd_hits] / LS_ORB_DEGREES)).astype(np.int32).tolist()
+                    s_fwd = (50.0 * ls_mult * (1.0 - diff_fwd[fwd_hits] / LS_ORB_DEGREES)).astype(np.int32).tolist()
                     for c_idx, s_i in zip(fwd_hits.tolist(), s_fwd):
                         ls_results[c_idx].append((planet, "Local Space", 0, s_i, "ls"))
                 else:
@@ -874,7 +1025,7 @@ class GeoAstroEngine:
                                 "planet": planet,
                                 "angle": "Local Space",
                                 "distance_km": 0,
-                                "score": int(50.0 * (1.0 - d / LS_ORB_DEGREES)),
+                                "score": int(round(50.0 * ls_mult * (1.0 - d / LS_ORB_DEGREES))),
                                 "type": "ls",
                                 "layer": layer_tag,
                             }
@@ -882,7 +1033,7 @@ class GeoAstroEngine:
 
                 rev_hits = np.where((diff_fwd > LS_ORB_DEGREES) & (diff_rev <= LS_ORB_DEGREES))[0]
                 if compact:
-                    s_rev = (50.0 * (1.0 - diff_rev[rev_hits] / LS_ORB_DEGREES)).astype(np.int32).tolist()
+                    s_rev = (50.0 * ls_mult * (1.0 - diff_rev[rev_hits] / LS_ORB_DEGREES)).astype(np.int32).tolist()
                     for c_idx, s_i in zip(rev_hits.tolist(), s_rev):
                         ls_results[c_idx].append((planet, "Local Space (Оппозиция)", 0, s_i, "ls"))
                 else:
@@ -893,7 +1044,7 @@ class GeoAstroEngine:
                                 "planet": planet,
                                 "angle": "Local Space (Оппозиция)",
                                 "distance_km": 0,
-                                "score": int(50.0 * (1.0 - d / LS_ORB_DEGREES)),
+                                "score": int(round(50.0 * ls_mult * (1.0 - d / LS_ORB_DEGREES))),
                                 "type": "ls",
                                 "layer": layer_tag,
                             }
@@ -1825,12 +1976,13 @@ class GeoAstroEngine:
     @measure_time
     def check_local_space_point(self, inp: BirthInput, target_lat: float, target_lon: float, target_name: str = "Target") -> Dict[str, Any]:
         bearing_to_target = calculate_bearing(float(inp.lat), float(inp.lon), target_lat, target_lon)
-        ls_data = self.get_local_space_lines(inp)
+        ls_data = self.get_local_space_lines(inp, include_paths=False)
         LS_ORB_DEGREES = 3.0 
         aspects = []
         
         for planet, p_data in ls_data.items():
             planet_az = p_data['azimuth']
+            p_group = p_data.get("group") or self._classify_ls_group(planet)
             
             diff_fwd = abs(bearing_to_target - planet_az)
             if diff_fwd > 180: diff_fwd = 360 - diff_fwd
@@ -1841,38 +1993,48 @@ class GeoAstroEngine:
 
             if diff_fwd <= LS_ORB_DEGREES:
                 score = int(100 * (1 - diff_fwd/LS_ORB_DEGREES))
-                aspects.append({"planet": planet, "type": "ls", "angle": "Local Space", "azimuth": round(planet_az, 2), "score": score})
+                aspects.append({
+                    "planet": planet,
+                    "type": "ls",
+                    "angle": "local_space",
+                    "direction": "direct",
+                    "azimuth": round(planet_az, 2),
+                    "orb": round(diff_fwd, 2),
+                    "group": p_group,
+                    "score": score,
+                })
             elif diff_rev <= LS_ORB_DEGREES:
                 score = int(100 * (1 - diff_rev/LS_ORB_DEGREES))
-                aspects.append({"planet": planet, "type": "ls", "angle": "Local Space (Оппозиция)", "azimuth": round(planet_az_rev, 2), "score": score})
+                aspects.append({
+                    "planet": planet,
+                    "type": "ls",
+                    "angle": "local_space",
+                    "direction": "opposite",
+                    "azimuth": round(planet_az_rev, 2),
+                    "orb": round(diff_rev, 2),
+                    "group": p_group,
+                    "score": score,
+                })
                 
         aspects.sort(key=lambda x: x['score'], reverse=True)
         return {
             "name": target_name, "center_lat": float(inp.lat), "center_lon": float(inp.lon),
             "lat": target_lat, "lon": target_lon, "bearing": round(bearing_to_target, 2),
-            "aspects": aspects, "is_crossing": len(aspects) > 0
+            "aspects": aspects, "is_crossing": len(aspects) > 0, "algo_version": LS_ALGO_VERSION,
         }
     
+    @measure_time
     def get_local_space_chart(self, inp) -> Dict[str, Any]:
         """
         Рассчитывает круговую карту Local Space: 
-        Азимуты (для радиальных линий), Высоту (над/под горизонтом) и аспекты.
+        единые топоцентрические азимуты, высоту над/под горизонтом и аспекты,
+        корректно работает с любыми IANA и дробными UTC-поясами (+05:30).
         """
-        # 1. Получаем Юлианский день (через Kerykeion для надежности)
-        y, m, d = parse_ymd(inp.date)
-        hh, mm = parse_hm(inp.time)
-        subject = AstrologicalSubjectFactory.from_birth_data(
-            name=inp.name, year=y, month=m, day=d, hour=hh, minute=mm,
-            lng=float(inp.lon), lat=float(inp.lat), tz_str=tz_to_pytz(str(inp.tz))
-        )
-        swe.set_ephe_path('/usr/share/swisseph')
-        jd = subject.julian_day
-        
-        # 2. Координаты наблюдателя (Долгота, Широта, Высота над морем = 0)
+        jd = get_utc_jd_from_input(inp)
         geopos = (float(inp.lon), float(inp.lat), 0.0)
+        swe.set_topo(float(inp.lon), float(inp.lat), 0.0)
         
         ls_planets = []
-        # Берем классические планеты + Хирон, Узлы, Лилит и Селену
         target_points = [
             "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", 
             "Saturn", "Uranus", "Neptune", "Pluto", "Chiron", 
@@ -1884,35 +2046,28 @@ class GeoAstroEngine:
             if swe_id is None: continue
                 
             try:
-                # Получаем стандартные эклиптические координаты
-                res_ecl, _ = swe.calc_ut(jd, swe_id, swe.FLG_SWIEPH)
+                flags = swe.FLG_SWIEPH | swe.FLG_TOPOCTR | swe.FLG_EQUATORIAL
+                res_eq, _ = swe.calc_ut(jd, swe_id, flags)
             except Exception:
                 try:
-                    res_ecl, _ = swe.calc_ut(jd, swe_id, swe.FLG_MOSEPH)
+                    flags = swe.FLG_MOSEPH | swe.FLG_TOPOCTR | swe.FLG_EQUATORIAL
+                    res_eq, _ = swe.calc_ut(jd, swe_id, flags)
                 except Exception:
                     continue
-            pos = (res_ecl[0], res_ecl[1], res_ecl[2]) # lon, lat, dist
+            planet_coords = (res_eq[0], res_eq[1], res_eq[2])
+            azalt = swe.azalt(jd, swe.EQU2HOR, geopos, 0.0, 0.0, planet_coords)
             
-            # Переводим эклиптику в горизонтальную систему координат
-            # Флаг 0 означает входные данные из эклиптики
-            azalt = swe.azalt(jd, 0, geopos, 0, 0, pos)
-            
-            # В SwissEph азимут по умолчанию считается от Юга (0°) к Западу (90°).
-            # Переводим в классический компас: Север (0°), Восток (90°):
-            raw_azimuth = azalt[0]
-            compass_azimuth = (raw_azimuth + 180) % 360
-            
+            compass_azimuth = (azalt[0] + 180.0) % 360.0
             true_altitude = azalt[1]
             
             ls_planets.append({
                 "name": p_name,
                 "azimuth": round(compass_azimuth, 4),
                 "altitude": round(true_altitude, 4),
-                "is_above_horizon": true_altitude > 0
+                "is_above_horizon": true_altitude > 0,
+                "group": self._classify_ls_group(p_name),
             })
             
-        # 3. Считаем аспекты Local Space
-        # Для LS используются строгие орбисы, так как энергия очень осязаема
         ls_aspect_rules = {
             0:   ("conjunction", 3.0),
             60:  ("sextile", 2.0),
@@ -1927,7 +2082,6 @@ class GeoAstroEngine:
                 p1 = ls_planets[i]
                 p2 = ls_planets[j]
                 
-                # Ищем кратчайшее расстояние по кругу
                 diff = abs(p1["azimuth"] - p2["azimuth"])
                 if diff > 180:
                     diff = 360 - diff
@@ -1945,8 +2099,9 @@ class GeoAstroEngine:
         return {
             "meta": {
                 "type": "local_space_chart",
-                "lat": inp.lat,
-                "lon": inp.lon
+                "algo_version": LS_ALGO_VERSION,
+                "lat": float(inp.lat),
+                "lon": float(inp.lon)
             },
             "planets": ls_planets,
             "aspects": aspects

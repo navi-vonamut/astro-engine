@@ -8,6 +8,7 @@ from app.deps import verify_internal_api_key
 from app.schemas import DailyPredictionRequest
 from app.engine.kerykeion_engine import KerykeionEngine
 from app.engine.core.models import BirthInput
+from app.engine.analyzers.house_system_router import determine_house_system
 
 router = APIRouter(prefix="/predict", tags=["predict"])
 
@@ -36,6 +37,8 @@ class FirdariaRequest(BaseModel):
     lat: float
     lon: float
     target_date: str
+    house_system: Optional[str] = "P"
+    node_type: Optional[str] = "true"
 
 # 🔥 ДОБАВЛЯЕМ СХЕМУ ДЛЯ МЕСЯЧНОГО ПРОГНОЗА
 class MonthlyOverviewRequest(BaseModel):
@@ -105,6 +108,7 @@ async def get_ephemeris(request: EphemerisEngineRequest, api_key: str = Depends(
 
 @router.post("/firdaria")
 async def get_firdaria(request: FirdariaRequest, api_key: str = Depends(verify_internal_api_key)) -> Dict[str, Any]:
+    hs_config = determine_house_system(latitude=request.lat, preferred_system=request.house_system or "P")
     natal = BirthInput(
         name=request.name,
         date=request.date,
@@ -112,6 +116,8 @@ async def get_firdaria(request: FirdariaRequest, api_key: str = Depends(verify_i
         tz=request.tz,
         lat=request.lat,
         lon=request.lon,
+        house_system=hs_config.house_system_code,
+        node_type=request.node_type or "true",
     )
 
     result = _engine.firdaria(natal_inp=natal, target_date=request.target_date)

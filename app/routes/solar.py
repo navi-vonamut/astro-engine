@@ -7,6 +7,7 @@ from app.deps import verify_internal_api_key
 from app.schemas import SolarReturnRequest
 from app.engine.kerykeion_engine import KerykeionEngine
 from app.engine.core.models import BirthInput
+from app.engine.analyzers.house_system_router import determine_house_system
 
 router = APIRouter(tags=["solar"])
 
@@ -19,13 +20,16 @@ async def calculate_solar(
 ):
     # 1. Формируем объект рождения (Усинск)
     natal_req = request.user_data
+    hs_config = determine_house_system(latitude=natal_req.lat, preferred_system=natal_req.house_system or "P")
     natal_inp = BirthInput(
-        name="User",
+        name=natal_req.name or "User",
         date=natal_req.date,
         time=natal_req.time,
         tz=natal_req.tz,
         lat=natal_req.lat,
         lon=natal_req.lon,
+        house_system=hs_config.house_system_code,
+        node_type=natal_req.node_type or "true",
     )
     
     # 2. Определяем, где строим карту (Нижний или Усинск?)
@@ -40,5 +44,6 @@ async def calculate_solar(
         year=request.year,
         loc_lat=target_lat,
         loc_lon=target_lon,
-        loc_tz=target_tz
+        loc_tz=target_tz,
+        lite=bool(getattr(request, "lite", False)),
     )

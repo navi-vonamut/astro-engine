@@ -32,7 +32,7 @@ class TestElectionalCalc(unittest.TestCase):
 
         days = res["days"]
         self.assertEqual(len(days), 30)
-        self.assertEqual(res["meta"]["algo_version"], "electional_v2_swisseph")
+        self.assertEqual(res["meta"]["algo_version"], "elec_v4")
         self.assertFalse(res["meta"]["has_natal_overlay"])
 
         hhmm_re = re.compile(r"^\d{2}:\d{2}$")

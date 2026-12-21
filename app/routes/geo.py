@@ -4,7 +4,7 @@ from typing import List
 from app.deps import verify_internal_api_key
 from app.engine.core.models import BirthInput
 from app.engine.core.utils import get_utc_jd_from_input
-from app.engine.geo_engine import GeoAstroEngine, RELOCATION_ALGO_VERSION
+from app.engine.geo_engine import GeoAstroEngine, RELOCATION_ALGO_VERSION, LS_ALGO_VERSION
 from app.engine.kerykeion_engine import KerykeionEngine
 from app.geo.cities import get_major_cities  # Нужен для Astrocartography-Full
 
@@ -26,11 +26,23 @@ geo_engine = GeoAstroEngine()
 
 # Хелпер для конвертации схемы API во внутреннюю модель движка
 def to_birth_input(req: NatalChartRequest) -> BirthInput:
+    raw_off = getattr(req, "tz_offset", None)
+    tz_val = getattr(req, "tz", None) or "UTC"
+    if raw_off is not None and str(raw_off).strip() != "":
+        try:
+            f_off = float(raw_off)
+            sign = "+" if f_off >= 0 else "-"
+            abs_off = abs(f_off)
+            hh = int(abs_off)
+            mm = int(round((abs_off - hh) * 60))
+            tz_val = f"{sign}{hh:02d}:{mm:02d}"
+        except (TypeError, ValueError):
+            pass
     return BirthInput(
         name=req.name or "User",
         date=req.date,
         time=req.time,
-        tz=getattr(req, "tz", "UTC"), # Безопасное получение таймзоны
+        tz=tz_val, # Безопасное получение таймзоны (включая ручной tz_offset)
         lat=req.lat,
         lon=req.lon,
         house_system=req.house_system or "P",
@@ -85,7 +97,13 @@ async def calculate_local_space(req: NatalChartRequest, api_key: str = Depends(v
     try:
         inp = to_birth_input(req)
         ls_data = geo_engine.get_local_space_lines(inp)
-        return {"status": "success", "ls_data": ls_data}
+        compass_sectors = geo_engine.build_compass_sectors(ls_data)
+        return {
+            "status": "success",
+            "algo_version": LS_ALGO_VERSION,
+            "ls_data": ls_data,
+            "compass_sectors": compass_sectors,
+        }
     except Exception as e:
         print(f"❌ CRITICAL ENGINE ERROR (Local Space): {e}")
         raise HTTPException(status_code=500, detail=str(e))

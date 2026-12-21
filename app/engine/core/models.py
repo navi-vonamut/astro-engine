@@ -28,6 +28,8 @@ class BirthInput:
     node_type: str = "true"
     coord_system: str = ""
     custom_orbs: Optional[dict] = None
+    utc_offset_override: Optional[float] = None
+    iana_tz: Optional[str] = None
 
     def __post_init__(self):
         object.__setattr__(self, "house_system", sanitize_house_system(self.house_system))

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Union, Literal
 from pydantic import BaseModel, Field
 
 
@@ -8,6 +8,8 @@ class NatalChartRequest(BaseModel):
     date: str = Field(..., description="YYYY-MM-DD or YYYY/MM/DD")
     time: Optional[str] = Field("12:00", description="HH:MM:SS (defaults to 12:00 if empty)")
     tz: Optional[str] = Field("+00:00", description="Timezone like +03:00 or Europe/Warsaw")
+    tz_offset: Optional[Union[float, str]] = Field(None, description="Optional manual UTC offset hours (e.g. 5.5 or '+05:30')")
+    utc_offset_override: Optional[Union[float, str]] = Field(None, description="Alias for manual UTC offset override (-12.0..+14.0)")
     lat: float
     lon: float
     name: Optional[str] = "User"
@@ -15,6 +17,7 @@ class NatalChartRequest(BaseModel):
     node_type: Optional[str] = "true"
     coord_system: Optional[str] = ""
     custom_orbs: Optional[Dict[str, float]] = None
+    lite: Optional[bool] = False
 
 
 class DailyPredictionRequest(BaseModel):
@@ -60,6 +63,7 @@ class SolarReturnRequest(BaseModel):
     return_lat: float | None = Field(None, description="Широта места пребывания (Н.Новгород)")
     return_lon: float | None = Field(None, description="Долгота места пребывания (Н.Новгород)")
     return_tz: str | None = Field(None, description="Часовой пояс места пребывания")
+    lite: Optional[bool] = False
 
 class LunarRequest(BaseModel):
     person: NatalChartRequest = Field(..., description="Данные рождения")
@@ -67,6 +71,7 @@ class LunarRequest(BaseModel):
     loc_lat: float = Field(..., description="Широта места пребывания")
     loc_lon: float = Field(..., description="Долгота места пребывания")
     loc_tz: str = Field(..., description="Часовой пояс места пребывания")
+    lite: Optional[bool] = False
 
 class ProgressionRequest(BaseModel):
     person: NatalChartRequest = Field(..., description="Данные рождения")
@@ -79,6 +84,7 @@ class ElectionalRequest(BaseModel):
     lon: float
     tz: str
     category: Optional[str] = Field("business", description="Категория подбора даты")
+    house_system: Optional[str] = Field("P", description="Предпочтительная система домов (P, W, E, R)")
     natal_data: Optional[Dict[str, Any]] = Field(None, description="Опциональные натальные данные пользователя")
 
 class RelocationRequest(NatalChartRequest):
@@ -167,5 +173,26 @@ class SolarVacationResortsRequest(BaseModel):
     region: Optional[str] = Field("world", description="Регион: world, cis_russia, europe, middle_east, asia, islands, americas, africa")
     month: Optional[int] = Field(None, description="Месяц поездки 1..12 (по умолчанию месяц дня рождения)")
     precession_corrected: Optional[bool] = Field(False, description="Учет прецессии")
+
+
+class MatchScoreRequest(BaseModel):
+    topic: Literal["career", "education", "sport", "pets"] = Field(..., description="Модуль подбора: career, education, sport, pets")
+    subtype: Optional[str] = Field(None, description="Опциональный подфильтр, например 'dog' или 'all' для pets")
+    lang: Optional[str] = Field("ru", description="Локаль вывода (ru, en, es, pt, fr, it, de, ar, tr)")
+    birth_date: str = Field(..., description="Дата рождения YYYY-MM-DD")
+    birth_time: Optional[str] = Field(None, description="Время рождения HH:MM или None для космограммы")
+    has_birth_time: Optional[bool] = Field(None, description="Явный флаг наличия времени рождения; при False строится космограмма 12:00")
+    lat: float = Field(55.7558, description="Широта рождения")
+    lon: float = Field(37.6173, description="Долгота рождения")
+    tz: Optional[str] = Field("UTC", description="IANA-таймзона или строка смещения")
+    tz_offset: Optional[float] = Field(None, description="Ручное смещение UTC в часах")
+    utc_offset_override: Optional[float] = Field(None, description="Алиас ручного смещения UTC в часах (-12.0..+14.0)")
+    house_system: Optional[str] = Field("P", description="Предпочитаемая система домов")
+    node_type: Optional[str] = Field("true", description="Тип лунных узлов: true или mean")
+    exclude_slug: Optional[str] = Field(None, description="Slug знаменитости, которую исключить из star_matches")
+    use_lift: bool = Field(True, description="Использовать ли эмпирический Log-Lift слой")
+    lift_override: Optional[Dict[str, Any]] = Field(None, description="Внешняя OOF таблица Log-Lift для честной кросс-валидации")
+    include_lift_features: bool = Field(False, description="Служебный флаг для OOF бэктеста")
+
 
 

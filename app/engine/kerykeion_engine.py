@@ -386,15 +386,15 @@ class KerykeionEngine:
         return "retrograde_separating" if t_speed < 0 else "separating" # Расходится
 
     # === ГЛАВНЫЙ МЕТОД СОЛЯРА ===
-    def solar_return(self, natal_inp: BirthInput, year: int, loc_lat: float, loc_lon: float, loc_tz: str, precession_corrected: bool = False) -> Dict[str, Any]:
-        print(f"\n[ENGINE] Соляр для {natal_inp.name}. Год: {year}. Локация: {loc_lat}, {loc_lon}. Прецессия: {precession_corrected}")
+    def solar_return(self, natal_inp: BirthInput, year: int, loc_lat: float, loc_lon: float, loc_tz: str, precession_corrected: bool = False, lite: bool = False) -> Dict[str, Any]:
+        print(f"\n[ENGINE] Соляр для {natal_inp.name}. Год: {year}. Локация: {loc_lat}, {loc_lon}. Прецессия: {precession_corrected} (lite={lite})")
         
         # 1. Получаем точную дату и время соляра
         solar_input = calculate_solar_return_input(natal_inp, year, loc_lat, loc_lon, loc_tz, precession_corrected)
         print(f"[ENGINE] Дата Соляра (Local): {solar_input.date} {solar_input.time}")
         
         # 2. Строим карту Соляра
-        solar_chart = self.natal(solar_input)
+        solar_chart = self.natal(solar_input, lite=lite)
         
         # 3. Строим Натальную карту (чтобы получить сетку домов и координаты планет)
         natal_chart = self.natal(natal_inp, lite=True)
@@ -431,15 +431,15 @@ class KerykeionEngine:
         return solar_chart
     
     # === ГЛАВНЫЙ МЕТОД ЛУНАРА ===
-    def lunar_return(self, natal_inp: BirthInput, target_date: str, loc_lat: float, loc_lon: float, loc_tz: str) -> Dict[str, Any]:
-        print(f"\n[ENGINE] Лунар для {natal_inp.name}. Отправная дата: {target_date}. Локация: {loc_lat}, {loc_lon}")
+    def lunar_return(self, natal_inp: BirthInput, target_date: str, loc_lat: float, loc_lon: float, loc_tz: str, lite: bool = False) -> Dict[str, Any]:
+        print(f"\n[ENGINE] Лунар для {natal_inp.name}. Отправная дата: {target_date}. Локация: {loc_lat}, {loc_lon} (lite={lite})")
         
         # 1. Получаем точную дату и время лунара
         lunar_input = calculate_lunar_return_input(natal_inp, target_date, loc_lat, loc_lon, loc_tz)
         print(f"[ENGINE] Дата Лунара (Local): {lunar_input.date} {lunar_input.time}")
         
         # 2. Строим карту Лунара
-        lunar_chart = self.natal(lunar_input)
+        lunar_chart = self.natal(lunar_input, lite=lite)
         
         # 3. Строим Натальную карту
         natal_chart = self.natal(natal_inp, lite=True)
@@ -479,6 +479,7 @@ class KerykeionEngine:
         lon: float,
         tz: str,
         category: str = "business",
+        house_system: str = "P",
         natal_data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         return run_electional_search(
@@ -488,14 +489,13 @@ class KerykeionEngine:
             lon=lon,
             tz=tz,
             category=category or "business",
+            house_system=house_system or "P",
             natal_data=natal_data,
         )
 
     # === ГЛАВНЫЙ МЕТОД НАТАЛА (С ПОДДЕРЖКОЙ LITE-РЕЖИМА) ===
     def natal(self, inp: BirthInput, lite: bool = False) -> Dict[str, Any]:
         subject = self.build_subject(inp)
-        chart_data = ChartDataFactory.create_natal_chart_data(subject)
-        chart_dump = chart_data.model_dump(mode="json")
 
         node_key = "True_North_Lunar_Node" if inp.node_type == "true" else "Mean_North_Lunar_Node"
         target_points = TARGET_POINTS_BASE + [(node_key, node_key)]
@@ -615,6 +615,15 @@ class KerykeionEngine:
 
         # Маршрутизация системы домов (Whole Sign при |lat| >= 60.0)
         hs_config = determine_house_system(latitude=float(inp.lat), preferred_system=inp.house_system)
+        from app.engine.core.utils import compute_tz_metadata
+        tz_meta = compute_tz_metadata(
+            date_str=inp.date,
+            time_str=inp.time,
+            tz_str=getattr(inp, "iana_tz", None) or inp.tz,
+            lat=float(inp.lat),
+            lon=float(inp.lon),
+            utc_offset_override=getattr(inp, "utc_offset_override", None),
+        )
 
         # Собираем базовый результат
         res = {
@@ -628,7 +637,13 @@ class KerykeionEngine:
                 "house_system_used": hs_config.system_name,
                 "is_system_auto_switched": hs_config.is_auto_switched,
                 "house_system_reason": hs_config.reason,
+                "resolved_utc_offset": tz_meta["resolved_utc_offset"],
+                "utc_source": tz_meta["utc_source"],
+                "tz_warning": tz_meta["tz_warning"],
             },
+            "resolved_utc_offset": tz_meta["resolved_utc_offset"],
+            "utc_source": tz_meta["utc_source"],
+            "tz_warning": tz_meta["tz_warning"],
             "house_system_used": hs_config.system_name,
             "is_system_auto_switched": hs_config.is_auto_switched,
             "house_system_reason": hs_config.reason,
@@ -645,13 +660,42 @@ class KerykeionEngine:
         self._apply_solar_status(planets_list)
         self._enrich_natal_flags(planets_list, houses_list)
 
-        # 🔥 АСПЕКТЫ И ПЛАНЕТНЫЙ ПАРСИНГ
-        chart_dump["planets"] = planets_list
-        chart_dump["houses"] = houses_list
+        # Быстрая разметка управителей домов и резидентов (O(1), доступна даже в lite-режиме)
+        from app.engine.analyzers.houses_analyzer import get_ruler_for_sign, get_co_ruler_for_sign, MAJOR_PLANETS, NON_PLANET_OBJECTS
+        _pmap_lite = {p.get("name"): p for p in planets_list if p.get("name")}
+        _in_h: Dict[int, List[str]] = {h: [] for h in range(1, 13)}
+        _maj_in_h: Dict[int, List[str]] = {h: [] for h in range(1, 13)}
+        for _p in planets_list:
+            _pn = _p.get("name")
+            _ph = _p.get("house")
+            if _pn and _pn not in NON_PLANET_OBJECTS and isinstance(_ph, int) and 1 <= _ph <= 12:
+                _in_h[_ph].append(_pn)
+                if _pn in MAJOR_PLANETS:
+                    _maj_in_h[_ph].append(_pn)
+        for h_data in houses_list:
+            _h_num = int(h_data.get("house") or 0)
+            _csign = str(h_data.get("sign") or "")
+            _ruler = get_ruler_for_sign(_csign)
+            _co_ruler = get_co_ruler_for_sign(_csign)
+            _r_obj = _pmap_lite.get(_ruler) or {}
+            h_data.update({
+                "is_empty": len(_maj_in_h.get(_h_num, [])) == 0,
+                "planets": _in_h.get(_h_num, []),
+                "cusp_sign": _csign,
+                "ruler_planet": _ruler,
+                "co_ruler_planet": _co_ruler,
+                "ruler_house": _r_obj.get("house"),
+                "ruler_sign": _r_obj.get("sign"),
+            })
 
         # 🔥 ВЫХОДИМ, ЕСЛИ НУЖЕН ТОЛЬКО LITE
         if lite:
             return res
+
+        chart_data = ChartDataFactory.create_natal_chart_data(subject)
+        chart_dump = chart_data.model_dump(mode="json")
+        chart_dump["planets"] = planets_list
+        chart_dump["houses"] = houses_list
 
         # === ТЯЖЕЛЫЕ АНАЛИЗАТОРЫ (выполняются только для полной натальной карты) ===
         clean_aspects = calculate_natal_aspects(planets_list, subject.julian_day, custom_orbs=getattr(inp, "custom_orbs", None))
@@ -981,8 +1025,8 @@ class KerykeionEngine:
         print(f"\n[ENGINE] Фирдары для {natal_inp.name} на {target_date}")
         from app.engine.calculators.firdaria_calc import calculate_firdaria
         
-        # 1. Получаем натальную карту, чтобы узнать день/ночь и дома
-        chart = self.natal(natal_inp)
+        # 1. Получаем натальную карту (lite=True достаточно для определения день/ночь и домов планет)
+        chart = self.natal(natal_inp, lite=True)
         
         # 2. Определяем день или ночь
         sun = next((p for p in chart["planets"] if p["name"] == "Sun"), None)
@@ -998,7 +1042,12 @@ class KerykeionEngine:
         minor_house = next((p["house"] for p in chart["planets"] if p["name"] == firdaria_res["minor_planet"]), None)
         
         return {
-            "meta": {"type": "firdaria", "target_date": target_date, "is_day_chart": is_day_chart},
+            "meta": {
+                "type": "firdaria",
+                "target_date": target_date,
+                "is_day_chart": is_day_chart,
+                "house_system": chart.get("house_system_code") or natal_inp.house_system,
+            },
             "current_period": {
                 "major_planet": firdaria_res["major_planet"],
                 "major_house": major_house,
@@ -1012,8 +1061,8 @@ class KerykeionEngine:
     def directions(self, natal_inp: BirthInput, target_date: str, mode: str = "symbolic", orb: float = 1.0) -> Dict[str, Any]:
         print(f"\n[ENGINE] Расчет Дирекций для {natal_inp.name} на {target_date} (режим: {mode}, орб: {orb}°)")
 
-        # 1. Получаем натальную карту
-        natal_chart = self.natal(natal_inp)
+        # 1. Получаем натальную карту (lite=True для быстрого расчёта дирекций)
+        natal_chart = self.natal(natal_inp, lite=True)
         natal_planets = natal_chart["planets"]
         natal_houses = natal_chart["houses"]
 
@@ -1085,6 +1134,7 @@ class KerykeionEngine:
                 "arc_degrees": round(arc_degrees, 4),
                 "max_orb": orb,
                 "target": natal_inp.name,
+                "house_system": natal_chart.get("house_system_code") or natal_inp.house_system,
                 "year_intensity_score": year_intensity_score,
             },
             "natal_chart": {
@@ -1364,9 +1414,22 @@ class KerykeionEngine:
             if city["total_score"] > 0:
                 safe_cities.append(city)
 
-        # 8. Сортируем города по убыванию нового чистого балла и берем Топ-N
+        # 8. Сортируем города по убыванию нового чистого балла и применяем диверсификацию Топ-N
         safe_cities.sort(key=lambda x: x.get("total_score", 0), reverse=True)
-        top_cities = safe_cities[:top_n]
+        if not country_codes:
+            from app.engine.geo_engine import select_diversified_top_cities
+            top_cities = select_diversified_top_cities(
+                safe_cities,
+                limit=top_n,
+                max_per_country=1,
+                min_distance_km=800.0 if region_norm == "world" else 400.0,
+                max_per_aspect_pair=2,
+                primary_pop_threshold=500_000,
+                secondary_pop_threshold=200_000,
+                allow_small_fallback=True,
+            )
+        else:
+            top_cities = safe_cities[:top_n]
 
         # Предупреждения по напряженным паранам в Топ-N
         for city in top_cities:

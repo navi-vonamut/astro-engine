@@ -15,5 +15,6 @@ async def get_electional_dates(request: ElectionalRequest, api_key: str = Depend
         lon=request.lon,
         tz=request.tz,
         category=request.category or "business",
+        house_system=request.house_system or "P",
         natal_data=request.natal_data,
     )

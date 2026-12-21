@@ -152,3 +152,89 @@ def get_utc_jd_from_input(inp) -> float:
     hour_decimal_utc = hour_decimal_local - offset_hours
 
     return swe.julday(y, m, d, hour_decimal_utc)
+
+
+_POST_SOVIET_TZ_PREFIXES = (
+    "Europe/Moscow", "Europe/Samara", "Europe/Kaliningrad", "Europe/Volgograd",
+    "Europe/Saratov", "Europe/Kirov", "Europe/Astrakhan", "Europe/Ulyanovsk",
+    "Europe/Kiev", "Europe/Kyiv", "Europe/Minsk", "Europe/Chisinau", "Europe/Riga",
+    "Europe/Tallinn", "Europe/Vilnius", "Europe/Simferopol",
+    "Asia/Yekaterinburg", "Asia/Omsk", "Asia/Novosibirsk", "Asia/Barnaul",
+    "Asia/Tomsk", "Asia/Novokuznetsk", "Asia/Krasnoyarsk", "Asia/Irkutsk",
+    "Asia/Chita", "Asia/Yakutsk", "Asia/Khandyga", "Asia/Vladivostok",
+    "Asia/Ust-Nera", "Asia/Magadan", "Asia/Sakhalin", "Asia/Srednekolymsk",
+    "Asia/Kamchatka", "Asia/Anadyr", "Asia/Almaty", "Asia/Qyzylorda",
+    "Asia/Tashkent", "Asia/Bishkek", "Asia/Dushanbe", "Asia/Ashgabat",
+    "Asia/Baku", "Asia/Tbilisi", "Asia/Yerevan",
+)
+
+_RU_SU_DST_WINDOWS = (
+    ("1981-04-01", "1984-09-30"),
+    ("1991-03-31", "1992-01-19"),
+    ("2011-03-27", "2014-10-26"),
+)
+
+
+def parse_utc_override_value(raw_val: object) -> Optional[float]:
+    if raw_val is None or isinstance(raw_val, bool):
+        return None
+    if isinstance(raw_val, (int, float)):
+        val = round(float(raw_val), 2)
+        return val if -12.0 <= val <= 14.0 else None
+    return parse_fixed_tz_offset_hours(str(raw_val))
+
+
+def format_fixed_offset_str(offset_hours: float) -> str:
+    sign = "-" if offset_hours < 0 else "+"
+    total_mins = int(round(abs(offset_hours) * 60))
+    hh, mm = divmod(total_mins, 60)
+    return f"{sign}{hh:02d}:{mm:02d}"
+
+
+def check_tz_warning(date_str: str, lat: float = 0.0, lon: float = 0.0, tz_str: Optional[str] = None) -> bool:
+    if abs(float(lat or 0.0)) >= 60.0:
+        return True
+    clean_d = norm_date(date_str)[:10]
+    if len(clean_d) < 10:
+        return False
+    in_dst_window = any(lo <= clean_d <= hi for lo, hi in _RU_SU_DST_WINDOWS)
+    if not in_dst_window:
+        return False
+    tz_clean = str(tz_str or "").strip()
+    is_su_tz = tz_clean in _POST_SOVIET_TZ_PREFIXES
+    is_su_geo = (41.0 <= float(lat or 0.0) <= 82.0) and (19.0 <= float(lon or 0.0) <= 180.0)
+    return is_su_tz or is_su_geo
+
+
+def compute_tz_metadata(
+    date_str: str,
+    time_str: Optional[str] = None,
+    tz_str: Optional[str] = None,
+    lat: float = 0.0,
+    lon: float = 0.0,
+    utc_offset_override: object = None,
+) -> dict:
+    """Computes resolved_utc_offset (hours), utc_source ('auto_iana' | 'manual_override'), and tz_warning."""
+    manual_val = parse_utc_override_value(utc_offset_override)
+    if manual_val is not None:
+        resolved = round(float(manual_val), 2)
+        source = "manual_override"
+    else:
+        fixed = parse_fixed_tz_offset_hours(str(tz_str or ""))
+        if fixed is not None:
+            resolved = round(float(fixed), 2)
+            tz_up = str(tz_str or "").strip().upper()
+            source = "auto_iana" if tz_up in ("UTC", "GMT", "Z", "") else "manual_override"
+        else:
+            try:
+                y, m, d = parse_ymd(date_str)
+                hh, mm = parse_hm(time_str or "12:00")
+                resolved = round(float(resolve_tz_offset_hours(str(tz_str or "UTC"), y, m, d, hh, mm)), 2)
+            except Exception:
+                resolved = 0.0
+            source = "auto_iana"
+    return {
+        "resolved_utc_offset": resolved,
+        "utc_source": source,
+        "tz_warning": check_tz_warning(date_str, lat=lat, lon=lon, tz_str=tz_str),
+    }
