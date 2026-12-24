@@ -176,7 +176,7 @@ class SolarVacationResortsRequest(BaseModel):
 
 
 class MatchScoreRequest(BaseModel):
-    topic: Literal["career", "education", "sport", "pets"] = Field(..., description="Модуль подбора: career, education, sport, pets")
+    topic: Literal["career", "education", "sport", "pets", "partner"] = Field(..., description="Модуль подбора: career, education, sport, pets, partner")
     subtype: Optional[str] = Field(None, description="Опциональный подфильтр, например 'dog' или 'all' для pets")
     lang: Optional[str] = Field("ru", description="Локаль вывода (ru, en, es, pt, fr, it, de, ar, tr)")
     birth_date: str = Field(..., description="Дата рождения YYYY-MM-DD")
