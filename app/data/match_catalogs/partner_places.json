@@ -1,0 +1,1772 @@
+[
+  {
+    "id": "pro_conferences",
+    "subgroup": "growth",
+    "icon_key": "mic",
+    "name_i18n": {
+      "ru": "Профильные конференции и форумы",
+      "en": "Industry Conferences & Summits",
+      "es": "Industry Conferences & Summits",
+      "pt": "Industry Conferences & Summits",
+      "fr": "Industry Conferences & Summits",
+      "it": "Industry Conferences & Summits",
+      "de": "Industry Conferences & Summits",
+      "ar": "Industry Conferences & Summits",
+      "tr": "Industry Conferences & Summits"
+    },
+    "short_hook_i18n": {
+      "ru": "Сразу есть общий профессиональный контекст и живой повод заговорить.",
+      "en": "Instant shared context and effortless conversation starters.",
+      "es": "Instant shared context and effortless conversation starters.",
+      "pt": "Instant shared context and effortless conversation starters.",
+      "fr": "Instant shared context and effortless conversation starters.",
+      "it": "Instant shared context and effortless conversation starters.",
+      "de": "Instant shared context and effortless conversation starters.",
+      "ar": "Instant shared context and effortless conversation starters.",
+      "tr": "Instant shared context and effortless conversation starters."
+    },
+    "why_fits_i18n": {
+      "ru": "Общие темы для старта снимают неловкость первых минут знакомства.",
+      "en": "Shared professional topics remove early small-talk awkwardness.",
+      "es": "Shared professional topics remove early small-talk awkwardness.",
+      "pt": "Shared professional topics remove early small-talk awkwardness.",
+      "fr": "Shared professional topics remove early small-talk awkwardness.",
+      "it": "Shared professional topics remove early small-talk awkwardness.",
+      "de": "Shared professional topics remove early small-talk awkwardness.",
+      "ar": "Shared professional topics remove early small-talk awkwardness.",
+      "tr": "Shared professional topics remove early small-talk awkwardness."
+    },
+    "why_not_i18n": {
+      "ru": "Без искреннего интереса к деловой среде контакты останутся сухими визитками.",
+      "en": "Feels stiff and transactional if you hate networking talk.",
+      "es": "Feels stiff and transactional if you hate networking talk.",
+      "pt": "Feels stiff and transactional if you hate networking talk.",
+      "fr": "Feels stiff and transactional if you hate networking talk.",
+      "it": "Feels stiff and transactional if you hate networking talk.",
+      "de": "Feels stiff and transactional if you hate networking talk.",
+      "ar": "Feels stiff and transactional if you hate networking talk.",
+      "tr": "Feels stiff and transactional if you hate networking talk."
+    },
+    "weights": {
+      "spark_bias": 0.5,
+      "elements": {
+        "air": 0.85,
+        "earth": 0.65
+      },
+      "modalities": {
+        "cardinal": 0.75,
+        "mutable": 0.65
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Gem": 0.8,
+          "Vir": 0.8,
+          "Aqu": 0.8
+        }
+      },
+      "houses": {
+        "9": 0.85,
+        "10": 0.9,
+        "11": 0.7
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "courses_workshops",
+    "subgroup": "growth",
+    "icon_key": "book-open",
+    "name_i18n": {
+      "ru": "Обучение, курсы и воркшопы",
+      "en": "Courses & Hands-On Workshops",
+      "es": "Courses & Hands-On Workshops",
+      "pt": "Courses & Hands-On Workshops",
+      "fr": "Courses & Hands-On Workshops",
+      "it": "Courses & Hands-On Workshops",
+      "de": "Courses & Hands-On Workshops",
+      "ar": "Courses & Hands-On Workshops",
+      "tr": "Courses & Hands-On Workshops"
+    },
+    "short_hook_i18n": {
+      "ru": "Регулярные встречи в одной группе дают время спокойно присмотреться.",
+      "en": "Recurring group sessions let chemistry build naturally over weeks.",
+      "es": "Recurring group sessions let chemistry build naturally over weeks.",
+      "pt": "Recurring group sessions let chemistry build naturally over weeks.",
+      "fr": "Recurring group sessions let chemistry build naturally over weeks.",
+      "it": "Recurring group sessions let chemistry build naturally over weeks.",
+      "de": "Recurring group sessions let chemistry build naturally over weeks.",
+      "ar": "Recurring group sessions let chemistry build naturally over weeks.",
+      "tr": "Recurring group sessions let chemistry build naturally over weeks."
+    },
+    "why_fits_i18n": {
+      "ru": "Повторяющийся контакт позволяет разглядеть характер в деле, а не по анкете.",
+      "en": "Seeing how people think and collaborate beats swipe-app guessing.",
+      "es": "Seeing how people think and collaborate beats swipe-app guessing.",
+      "pt": "Seeing how people think and collaborate beats swipe-app guessing.",
+      "fr": "Seeing how people think and collaborate beats swipe-app guessing.",
+      "it": "Seeing how people think and collaborate beats swipe-app guessing.",
+      "de": "Seeing how people think and collaborate beats swipe-app guessing.",
+      "ar": "Seeing how people think and collaborate beats swipe-app guessing.",
+      "tr": "Seeing how people think and collaborate beats swipe-app guessing."
+    },
+    "why_not_i18n": {
+      "ru": "Онлайн-формат без живых созвонов редко перерастает в личные встречи.",
+      "en": "Passive recorded courses rarely translate into real-world dates.",
+      "es": "Passive recorded courses rarely translate into real-world dates.",
+      "pt": "Passive recorded courses rarely translate into real-world dates.",
+      "fr": "Passive recorded courses rarely translate into real-world dates.",
+      "it": "Passive recorded courses rarely translate into real-world dates.",
+      "de": "Passive recorded courses rarely translate into real-world dates.",
+      "ar": "Passive recorded courses rarely translate into real-world dates.",
+      "tr": "Passive recorded courses rarely translate into real-world dates."
+    },
+    "weights": {
+      "spark_bias": 0.45,
+      "elements": {
+        "air": 0.8,
+        "earth": 0.65
+      },
+      "modalities": {
+        "mutable": 0.85,
+        "fixed": 0.5
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Vir": 0.8,
+          "Gem": 0.8,
+          "Sag": 0.8
+        }
+      },
+      "houses": {
+        "3": 0.85,
+        "9": 0.9,
+        "6": 0.6
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "work_projects",
+    "subgroup": "growth",
+    "icon_key": "briefcase",
+    "name_i18n": {
+      "ru": "Совместные рабочие проекты",
+      "en": "Collaborative Work Projects",
+      "es": "Collaborative Work Projects",
+      "pt": "Collaborative Work Projects",
+      "fr": "Collaborative Work Projects",
+      "it": "Collaborative Work Projects",
+      "de": "Collaborative Work Projects",
+      "ar": "Collaborative Work Projects",
+      "tr": "Collaborative Work Projects"
+    },
+    "short_hook_i18n": {
+      "ru": "Сразу видно ответственность, чувство юмора и реакцию на стресс.",
+      "en": "Reveals reliability, humor, and stress-handling right away.",
+      "es": "Reveals reliability, humor, and stress-handling right away.",
+      "pt": "Reveals reliability, humor, and stress-handling right away.",
+      "fr": "Reveals reliability, humor, and stress-handling right away.",
+      "it": "Reveals reliability, humor, and stress-handling right away.",
+      "de": "Reveals reliability, humor, and stress-handling right away.",
+      "ar": "Reveals reliability, humor, and stress-handling right away.",
+      "tr": "Reveals reliability, humor, and stress-handling right away."
+    },
+    "why_fits_i18n": {
+      "ru": "В деле не спрятать характер — сразу понятно, можно ли на человека опереться.",
+      "en": "Working side by side quickly shows who you can genuinely trust.",
+      "es": "Working side by side quickly shows who you can genuinely trust.",
+      "pt": "Working side by side quickly shows who you can genuinely trust.",
+      "fr": "Working side by side quickly shows who you can genuinely trust.",
+      "it": "Working side by side quickly shows who you can genuinely trust.",
+      "de": "Working side by side quickly shows who you can genuinely trust.",
+      "ar": "Working side by side quickly shows who you can genuinely trust.",
+      "tr": "Working side by side quickly shows who you can genuinely trust."
+    },
+    "why_not_i18n": {
+      "ru": "Смешение работы и отношений требует аккуратности, чтобы не выгорать.",
+      "en": "Blurred office boundaries can get messy if expectations clash.",
+      "es": "Blurred office boundaries can get messy if expectations clash.",
+      "pt": "Blurred office boundaries can get messy if expectations clash.",
+      "fr": "Blurred office boundaries can get messy if expectations clash.",
+      "it": "Blurred office boundaries can get messy if expectations clash.",
+      "de": "Blurred office boundaries can get messy if expectations clash.",
+      "ar": "Blurred office boundaries can get messy if expectations clash.",
+      "tr": "Blurred office boundaries can get messy if expectations clash."
+    },
+    "weights": {
+      "spark_bias": 0.35,
+      "elements": {
+        "earth": 0.9,
+        "air": 0.55
+      },
+      "modalities": {
+        "fixed": 0.75,
+        "cardinal": 0.7
+      },
+      "planet_signs": {
+        "Saturn": {
+          "Cap": 0.85,
+          "Vir": 0.8
+        }
+      },
+      "houses": {
+        "6": 0.9,
+        "10": 0.9,
+        "2": 0.6
+      },
+      "penalty_elements": {
+        "fire": 0.2
+      }
+    }
+  },
+  {
+    "id": "coworking_hubs",
+    "subgroup": "growth",
+    "icon_key": "laptop",
+    "name_i18n": {
+      "ru": "Коворкинги и деловые клубы",
+      "en": "Coworking & Founder Clubs",
+      "es": "Coworking & Founder Clubs",
+      "pt": "Coworking & Founder Clubs",
+      "fr": "Coworking & Founder Clubs",
+      "it": "Coworking & Founder Clubs",
+      "de": "Coworking & Founder Clubs",
+      "ar": "Coworking & Founder Clubs",
+      "tr": "Coworking & Founder Clubs"
+    },
+    "short_hook_i18n": {
+      "ru": "Живой ритм, открытые к общению специалисты и общий круг амбиций.",
+      "en": "Ambitious, curious peers in an open day-to-day atmosphere.",
+      "es": "Ambitious, curious peers in an open day-to-day atmosphere.",
+      "pt": "Ambitious, curious peers in an open day-to-day atmosphere.",
+      "fr": "Ambitious, curious peers in an open day-to-day atmosphere.",
+      "it": "Ambitious, curious peers in an open day-to-day atmosphere.",
+      "de": "Ambitious, curious peers in an open day-to-day atmosphere.",
+      "ar": "Ambitious, curious peers in an open day-to-day atmosphere.",
+      "tr": "Ambitious, curious peers in an open day-to-day atmosphere."
+    },
+    "why_fits_i18n": {
+      "ru": "Легко пересечься за кофе без искусственного сценария свидания.",
+      "en": "Easy casual coffee chats without forced dating pressure.",
+      "es": "Easy casual coffee chats without forced dating pressure.",
+      "pt": "Easy casual coffee chats without forced dating pressure.",
+      "fr": "Easy casual coffee chats without forced dating pressure.",
+      "it": "Easy casual coffee chats without forced dating pressure.",
+      "de": "Easy casual coffee chats without forced dating pressure.",
+      "ar": "Easy casual coffee chats without forced dating pressure.",
+      "tr": "Easy casual coffee chats without forced dating pressure."
+    },
+    "why_not_i18n": {
+      "ru": "Люди в фокусе на дедлайнах не всегда открыты к медленному знакомству.",
+      "en": "Deadline-focused regulars can feel guarded or rushed.",
+      "es": "Deadline-focused regulars can feel guarded or rushed.",
+      "pt": "Deadline-focused regulars can feel guarded or rushed.",
+      "fr": "Deadline-focused regulars can feel guarded or rushed.",
+      "it": "Deadline-focused regulars can feel guarded or rushed.",
+      "de": "Deadline-focused regulars can feel guarded or rushed.",
+      "ar": "Deadline-focused regulars can feel guarded or rushed.",
+      "tr": "Deadline-focused regulars can feel guarded or rushed."
+    },
+    "weights": {
+      "spark_bias": 0.55,
+      "elements": {
+        "air": 0.85,
+        "earth": 0.55
+      },
+      "modalities": {
+        "mutable": 0.75,
+        "fixed": 0.6
+      },
+      "planet_signs": {
+        "Uranus": {
+          "Aqu": 0.8
+        },
+        "Mercury": {
+          "Gem": 0.8,
+          "Aqu": 0.8
+        }
+      },
+      "houses": {
+        "11": 0.85,
+        "3": 0.8,
+        "6": 0.65
+      },
+      "penalty_elements": {
+        "water": 0.2
+      }
+    }
+  },
+  {
+    "id": "running_sports_club",
+    "subgroup": "active",
+    "icon_key": "flame",
+    "name_i18n": {
+      "ru": "Спортклуб, бег и командные лиги",
+      "en": "Run Clubs & Sports Leagues",
+      "es": "Run Clubs & Sports Leagues",
+      "pt": "Run Clubs & Sports Leagues",
+      "fr": "Run Clubs & Sports Leagues",
+      "it": "Run Clubs & Sports Leagues",
+      "de": "Run Clubs & Sports Leagues",
+      "ar": "Run Clubs & Sports Leagues",
+      "tr": "Run Clubs & Sports Leagues"
+    },
+    "short_hook_i18n": {
+      "ru": "Эндорфины, живой контакт и люди со схожей энергией и привычками.",
+      "en": "Endorphins, real energy, and naturally active lifestyle match.",
+      "es": "Endorphins, real energy, and naturally active lifestyle match.",
+      "pt": "Endorphins, real energy, and naturally active lifestyle match.",
+      "fr": "Endorphins, real energy, and naturally active lifestyle match.",
+      "it": "Endorphins, real energy, and naturally active lifestyle match.",
+      "de": "Endorphins, real energy, and naturally active lifestyle match.",
+      "ar": "Endorphins, real energy, and naturally active lifestyle match.",
+      "tr": "Endorphins, real energy, and naturally active lifestyle match."
+    },
+    "why_fits_i18n": {
+      "ru": "Общая физическая динамика быстро снимает зажимы и сближает.",
+      "en": "Shared movement breaks the ice faster than any dinner interview.",
+      "es": "Shared movement breaks the ice faster than any dinner interview.",
+      "pt": "Shared movement breaks the ice faster than any dinner interview.",
+      "fr": "Shared movement breaks the ice faster than any dinner interview.",
+      "it": "Shared movement breaks the ice faster than any dinner interview.",
+      "de": "Shared movement breaks the ice faster than any dinner interview.",
+      "ar": "Shared movement breaks the ice faster than any dinner interview.",
+      "tr": "Shared movement breaks the ice faster than any dinner interview."
+    },
+    "why_not_i18n": {
+      "ru": "Если спорт для вас — личная медитация в наушниках, разговоры в зале раздражают.",
+      "en": "Annoying if workouts are your sacred solo recharge time.",
+      "es": "Annoying if workouts are your sacred solo recharge time.",
+      "pt": "Annoying if workouts are your sacred solo recharge time.",
+      "fr": "Annoying if workouts are your sacred solo recharge time.",
+      "it": "Annoying if workouts are your sacred solo recharge time.",
+      "de": "Annoying if workouts are your sacred solo recharge time.",
+      "ar": "Annoying if workouts are your sacred solo recharge time.",
+      "tr": "Annoying if workouts are your sacred solo recharge time."
+    },
+    "weights": {
+      "spark_bias": 0.72,
+      "elements": {
+        "fire": 0.9,
+        "earth": 0.5
+      },
+      "modalities": {
+        "cardinal": 0.85,
+        "fixed": 0.6
+      },
+      "planet_signs": {
+        "Mars": {
+          "Ari": 0.9,
+          "Sag": 0.85,
+          "Leo": 0.8
+        }
+      },
+      "houses": {
+        "1": 0.85,
+        "6": 0.75,
+        "11": 0.7
+      },
+      "penalty_elements": {
+        "water": 0.2
+      }
+    }
+  },
+  {
+    "id": "hiking_outdoor_trips",
+    "subgroup": "active",
+    "icon_key": "mountain",
+    "name_i18n": {
+      "ru": "Походы, туризм и активные выезды",
+      "en": "Hiking Groups & Outdoor Trips",
+      "es": "Hiking Groups & Outdoor Trips",
+      "pt": "Hiking Groups & Outdoor Trips",
+      "fr": "Hiking Groups & Outdoor Trips",
+      "it": "Hiking Groups & Outdoor Trips",
+      "de": "Hiking Groups & Outdoor Trips",
+      "ar": "Hiking Groups & Outdoor Trips",
+      "tr": "Hiking Groups & Outdoor Trips"
+    },
+    "short_hook_i18n": {
+      "ru": "В дороге и без связи люди открываются настоящими за одни выходные.",
+      "en": "One weekend on a trail reveals character faster than ten chats.",
+      "es": "One weekend on a trail reveals character faster than ten chats.",
+      "pt": "One weekend on a trail reveals character faster than ten chats.",
+      "fr": "One weekend on a trail reveals character faster than ten chats.",
+      "it": "One weekend on a trail reveals character faster than ten chats.",
+      "de": "One weekend on a trail reveals character faster than ten chats.",
+      "ar": "One weekend on a trail reveals character faster than ten chats.",
+      "tr": "One weekend on a trail reveals character faster than ten chats."
+    },
+    "why_fits_i18n": {
+      "ru": "Природа и общий маршрут дарят редкую честность и командное тепло.",
+      "en": "Fresh air and shared trails foster instant grounded camaraderie.",
+      "es": "Fresh air and shared trails foster instant grounded camaraderie.",
+      "pt": "Fresh air and shared trails foster instant grounded camaraderie.",
+      "fr": "Fresh air and shared trails foster instant grounded camaraderie.",
+      "it": "Fresh air and shared trails foster instant grounded camaraderie.",
+      "de": "Fresh air and shared trails foster instant grounded camaraderie.",
+      "ar": "Fresh air and shared trails foster instant grounded camaraderie.",
+      "tr": "Fresh air and shared trails foster instant grounded camaraderie."
+    },
+    "why_not_i18n": {
+      "ru": "Не подходит, если комфорт города и неспешные кафе вам важнее рюкзаков.",
+      "en": "Skip if slow urban comfort appeals more than early trail mornings.",
+      "es": "Skip if slow urban comfort appeals more than early trail mornings.",
+      "pt": "Skip if slow urban comfort appeals more than early trail mornings.",
+      "fr": "Skip if slow urban comfort appeals more than early trail mornings.",
+      "it": "Skip if slow urban comfort appeals more than early trail mornings.",
+      "de": "Skip if slow urban comfort appeals more than early trail mornings.",
+      "ar": "Skip if slow urban comfort appeals more than early trail mornings.",
+      "tr": "Skip if slow urban comfort appeals more than early trail mornings."
+    },
+    "weights": {
+      "spark_bias": 0.65,
+      "elements": {
+        "fire": 0.75,
+        "earth": 0.7
+      },
+      "modalities": {
+        "mutable": 0.8,
+        "cardinal": 0.6
+      },
+      "planet_signs": {
+        "Jupiter": {
+          "Sag": 0.9
+        },
+        "Mars": {
+          "Sag": 0.85,
+          "Cap": 0.7
+        }
+      },
+      "houses": {
+        "9": 0.95,
+        "12": 0.65,
+        "6": 0.55
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "dance_yoga_studio",
+    "subgroup": "active",
+    "icon_key": "sparkles",
+    "name_i18n": {
+      "ru": "Танцевальные студии и телесные практики",
+      "en": "Dance & Movement Studios",
+      "es": "Dance & Movement Studios",
+      "pt": "Dance & Movement Studios",
+      "fr": "Dance & Movement Studios",
+      "it": "Dance & Movement Studios",
+      "de": "Dance & Movement Studios",
+      "ar": "Dance & Movement Studios",
+      "tr": "Dance & Movement Studios"
+    },
+    "short_hook_i18n": {
+      "ru": "Живой контакт глазами, музыка и лёгкость телесного присутствия.",
+      "en": "Music, presence, and easy eye contact without forced words.",
+      "es": "Music, presence, and easy eye contact without forced words.",
+      "pt": "Music, presence, and easy eye contact without forced words.",
+      "fr": "Music, presence, and easy eye contact without forced words.",
+      "it": "Music, presence, and easy eye contact without forced words.",
+      "de": "Music, presence, and easy eye contact without forced words.",
+      "ar": "Music, presence, and easy eye contact without forced words.",
+      "tr": "Music, presence, and easy eye contact without forced words."
+    },
+    "why_fits_i18n": {
+      "ru": "Снимает страх первого касания и возвращает естественную лёгкость.",
+      "en": "Body rhythm naturally softens shyness and opens playful warmth.",
+      "es": "Body rhythm naturally softens shyness and opens playful warmth.",
+      "pt": "Body rhythm naturally softens shyness and opens playful warmth.",
+      "fr": "Body rhythm naturally softens shyness and opens playful warmth.",
+      "it": "Body rhythm naturally softens shyness and opens playful warmth.",
+      "de": "Body rhythm naturally softens shyness and opens playful warmth.",
+      "ar": "Body rhythm naturally softens shyness and opens playful warmth.",
+      "tr": "Body rhythm naturally softens shyness and opens playful warmth."
+    },
+    "why_not_i18n": {
+      "ru": "В закрытых однополых группах ниже шанс встретить подходящую пару.",
+      "en": "Single-gender studio formats narrow spontaneous partner odds.",
+      "es": "Single-gender studio formats narrow spontaneous partner odds.",
+      "pt": "Single-gender studio formats narrow spontaneous partner odds.",
+      "fr": "Single-gender studio formats narrow spontaneous partner odds.",
+      "it": "Single-gender studio formats narrow spontaneous partner odds.",
+      "de": "Single-gender studio formats narrow spontaneous partner odds.",
+      "ar": "Single-gender studio formats narrow spontaneous partner odds.",
+      "tr": "Single-gender studio formats narrow spontaneous partner odds."
+    },
+    "weights": {
+      "spark_bias": 0.58,
+      "elements": {
+        "water": 0.75,
+        "fire": 0.65
+      },
+      "modalities": {
+        "mutable": 0.8,
+        "fixed": 0.55
+      },
+      "planet_signs": {
+        "Venus": {
+          "Pis": 0.85,
+          "Lib": 0.8,
+          "Tau": 0.75
+        }
+      },
+      "houses": {
+        "5": 0.85,
+        "12": 0.75,
+        "6": 0.65
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "extreme_motorsport",
+    "subgroup": "active",
+    "icon_key": "zap",
+    "name_i18n": {
+      "ru": "Экстрим, скалодром и автоклубы",
+      "en": "Climbing, Surf & Motor Clubs",
+      "es": "Climbing, Surf & Motor Clubs",
+      "pt": "Climbing, Surf & Motor Clubs",
+      "fr": "Climbing, Surf & Motor Clubs",
+      "it": "Climbing, Surf & Motor Clubs",
+      "de": "Climbing, Surf & Motor Clubs",
+      "ar": "Climbing, Surf & Motor Clubs",
+      "tr": "Climbing, Surf & Motor Clubs"
+    },
+    "short_hook_i18n": {
+      "ru": "Адреналин и доверие напарнику сразу дают яркую химию.",
+      "en": "Shared adrenaline and trust create unforgettable instant spark.",
+      "es": "Shared adrenaline and trust create unforgettable instant spark.",
+      "pt": "Shared adrenaline and trust create unforgettable instant spark.",
+      "fr": "Shared adrenaline and trust create unforgettable instant spark.",
+      "it": "Shared adrenaline and trust create unforgettable instant spark.",
+      "de": "Shared adrenaline and trust create unforgettable instant spark.",
+      "ar": "Shared adrenaline and trust create unforgettable instant spark.",
+      "tr": "Shared adrenaline and trust create unforgettable instant spark."
+    },
+    "why_fits_i18n": {
+      "ru": "Острый опыт моментально отсеивает случайных людей.",
+      "en": "High-energy hobbies attract bold, decisive companions.",
+      "es": "High-energy hobbies attract bold, decisive companions.",
+      "pt": "High-energy hobbies attract bold, decisive companions.",
+      "fr": "High-energy hobbies attract bold, decisive companions.",
+      "it": "High-energy hobbies attract bold, decisive companions.",
+      "de": "High-energy hobbies attract bold, decisive companions.",
+      "ar": "High-energy hobbies attract bold, decisive companions.",
+      "tr": "High-energy hobbies attract bold, decisive companions."
+    },
+    "why_not_i18n": {
+      "ru": "Накал эмоций легко путать с реальной бытовой совместимостью.",
+      "en": "Adrenaline rushes can disguise everyday lifestyle mismatches.",
+      "es": "Adrenaline rushes can disguise everyday lifestyle mismatches.",
+      "pt": "Adrenaline rushes can disguise everyday lifestyle mismatches.",
+      "fr": "Adrenaline rushes can disguise everyday lifestyle mismatches.",
+      "it": "Adrenaline rushes can disguise everyday lifestyle mismatches.",
+      "de": "Adrenaline rushes can disguise everyday lifestyle mismatches.",
+      "ar": "Adrenaline rushes can disguise everyday lifestyle mismatches.",
+      "tr": "Adrenaline rushes can disguise everyday lifestyle mismatches."
+    },
+    "weights": {
+      "spark_bias": 0.84,
+      "elements": {
+        "fire": 0.9,
+        "air": 0.55
+      },
+      "modalities": {
+        "cardinal": 0.85,
+        "fixed": 0.6
+      },
+      "planet_signs": {
+        "Mars": {
+          "Ari": 0.9,
+          "Sco": 0.85
+        }
+      },
+      "houses": {
+        "5": 0.85,
+        "8": 0.8,
+        "9": 0.65
+      },
+      "penalty_elements": {
+        "water": 0.3
+      }
+    }
+  },
+  {
+    "id": "friends_intimate_dinners",
+    "subgroup": "inner",
+    "icon_key": "heart",
+    "name_i18n": {
+      "ru": "Камерные компании и ужины у друзей",
+      "en": "Intimate Friend Dinners",
+      "es": "Intimate Friend Dinners",
+      "pt": "Intimate Friend Dinners",
+      "fr": "Intimate Friend Dinners",
+      "it": "Intimate Friend Dinners",
+      "de": "Intimate Friend Dinners",
+      "ar": "Intimate Friend Dinners",
+      "tr": "Intimate Friend Dinners"
+    },
+    "short_hook_i18n": {
+      "ru": "Тёплый фильтр доверия: вы уже примерно понимаете ценности людей за столом.",
+      "en": "Built-in trust filter through friends who already share your values.",
+      "es": "Built-in trust filter through friends who already share your values.",
+      "pt": "Built-in trust filter through friends who already share your values.",
+      "fr": "Built-in trust filter through friends who already share your values.",
+      "it": "Built-in trust filter through friends who already share your values.",
+      "de": "Built-in trust filter through friends who already share your values.",
+      "ar": "Built-in trust filter through friends who already share your values.",
+      "tr": "Built-in trust filter through friends who already share your values."
+    },
+    "why_fits_i18n": {
+      "ru": "Безопасная обстановка позволяет быть собой без маски первого свидания.",
+      "en": "Relaxed warmth lets your real personality shine naturally.",
+      "es": "Relaxed warmth lets your real personality shine naturally.",
+      "pt": "Relaxed warmth lets your real personality shine naturally.",
+      "fr": "Relaxed warmth lets your real personality shine naturally.",
+      "it": "Relaxed warmth lets your real personality shine naturally.",
+      "de": "Relaxed warmth lets your real personality shine naturally.",
+      "ar": "Relaxed warmth lets your real personality shine naturally.",
+      "tr": "Relaxed warmth lets your real personality shine naturally."
+    },
+    "why_not_i18n": {
+      "ru": "Если круг друзей давно не обновлялся, новые лица появляются редко.",
+      "en": "Slow pool if your close circle rarely invites new faces.",
+      "es": "Slow pool if your close circle rarely invites new faces.",
+      "pt": "Slow pool if your close circle rarely invites new faces.",
+      "fr": "Slow pool if your close circle rarely invites new faces.",
+      "it": "Slow pool if your close circle rarely invites new faces.",
+      "de": "Slow pool if your close circle rarely invites new faces.",
+      "ar": "Slow pool if your close circle rarely invites new faces.",
+      "tr": "Slow pool if your close circle rarely invites new faces."
+    },
+    "weights": {
+      "spark_bias": 0.3,
+      "elements": {
+        "water": 0.85,
+        "earth": 0.65
+      },
+      "modalities": {
+        "fixed": 0.75,
+        "cardinal": 0.55
+      },
+      "planet_signs": {
+        "Moon": {
+          "Can": 0.9,
+          "Tau": 0.8,
+          "Lib": 0.75
+        }
+      },
+      "houses": {
+        "11": 0.9,
+        "4": 0.85,
+        "7": 0.75
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "book_club_library",
+    "subgroup": "inner",
+    "icon_key": "book-open",
+    "name_i18n": {
+      "ru": "Книжные клубы и тихие лектории",
+      "en": "Book Clubs & Quiet Lectures",
+      "es": "Book Clubs & Quiet Lectures",
+      "pt": "Book Clubs & Quiet Lectures",
+      "fr": "Book Clubs & Quiet Lectures",
+      "it": "Book Clubs & Quiet Lectures",
+      "de": "Book Clubs & Quiet Lectures",
+      "ar": "Book Clubs & Quiet Lectures",
+      "tr": "Book Clubs & Quiet Lectures"
+    },
+    "short_hook_i18n": {
+      "ru": "Вдумчивый разговор, спокойные люди и глубина вместо суеты.",
+      "en": "Thoughtful minds, gentle pacing, and meaningful shared ideas.",
+      "es": "Thoughtful minds, gentle pacing, and meaningful shared ideas.",
+      "pt": "Thoughtful minds, gentle pacing, and meaningful shared ideas.",
+      "fr": "Thoughtful minds, gentle pacing, and meaningful shared ideas.",
+      "it": "Thoughtful minds, gentle pacing, and meaningful shared ideas.",
+      "de": "Thoughtful minds, gentle pacing, and meaningful shared ideas.",
+      "ar": "Thoughtful minds, gentle pacing, and meaningful shared ideas.",
+      "tr": "Thoughtful minds, gentle pacing, and meaningful shared ideas."
+    },
+    "why_fits_i18n": {
+      "ru": "Отсекает поверхностные контакты и сразу выводит на разговор по душе.",
+      "en": "Filters out noise and jumps straight into thoughtful connection.",
+      "es": "Filters out noise and jumps straight into thoughtful connection.",
+      "pt": "Filters out noise and jumps straight into thoughtful connection.",
+      "fr": "Filters out noise and jumps straight into thoughtful connection.",
+      "it": "Filters out noise and jumps straight into thoughtful connection.",
+      "de": "Filters out noise and jumps straight into thoughtful connection.",
+      "ar": "Filters out noise and jumps straight into thoughtful connection.",
+      "tr": "Filters out noise and jumps straight into thoughtful connection."
+    },
+    "why_not_i18n": {
+      "ru": "Может не хватать искры и лёгкого флирта, если клуб слишком академичный.",
+      "en": "Can feel overly polite or shy without deliberate social warmth.",
+      "es": "Can feel overly polite or shy without deliberate social warmth.",
+      "pt": "Can feel overly polite or shy without deliberate social warmth.",
+      "fr": "Can feel overly polite or shy without deliberate social warmth.",
+      "it": "Can feel overly polite or shy without deliberate social warmth.",
+      "de": "Can feel overly polite or shy without deliberate social warmth.",
+      "ar": "Can feel overly polite or shy without deliberate social warmth.",
+      "tr": "Can feel overly polite or shy without deliberate social warmth."
+    },
+    "weights": {
+      "spark_bias": 0.34,
+      "elements": {
+        "air": 0.75,
+        "water": 0.65,
+        "earth": 0.45
+      },
+      "modalities": {
+        "mutable": 0.8,
+        "fixed": 0.6
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Vir": 0.8,
+          "Gem": 0.8,
+          "Pis": 0.75
+        }
+      },
+      "houses": {
+        "3": 0.85,
+        "9": 0.8,
+        "12": 0.7
+      },
+      "penalty_elements": {
+        "fire": 0.25
+      }
+    }
+  },
+  {
+    "id": "cozy_neighborhood_cafes",
+    "subgroup": "inner",
+    "icon_key": "coffee",
+    "name_i18n": {
+      "ru": "Уютные кофейни и пекарни рядом с домом",
+      "en": "Cozy Neighborhood Cafes",
+      "es": "Cozy Neighborhood Cafes",
+      "pt": "Cozy Neighborhood Cafes",
+      "fr": "Cozy Neighborhood Cafes",
+      "it": "Cozy Neighborhood Cafes",
+      "de": "Cozy Neighborhood Cafes",
+      "ar": "Cozy Neighborhood Cafes",
+      "tr": "Cozy Neighborhood Cafes"
+    },
+    "short_hook_i18n": {
+      "ru": "Улыбка завсегдатая и спокойное присутствие в ресурсном районе города.",
+      "en": "Familiar smiles and natural pacing in a sector where you feel at home.",
+      "es": "Familiar smiles and natural pacing in a sector where you feel at home.",
+      "pt": "Familiar smiles and natural pacing in a sector where you feel at home.",
+      "fr": "Familiar smiles and natural pacing in a sector where you feel at home.",
+      "it": "Familiar smiles and natural pacing in a sector where you feel at home.",
+      "de": "Familiar smiles and natural pacing in a sector where you feel at home.",
+      "ar": "Familiar smiles and natural pacing in a sector where you feel at home.",
+      "tr": "Familiar smiles and natural pacing in a sector where you feel at home."
+    },
+    "why_fits_i18n": {
+      "ru": "Неспешные утренние маршруты притягивают людей с похожим ритмом жизни.",
+      "en": "Daily routines naturally align you with people sharing your pace.",
+      "es": "Daily routines naturally align you with people sharing your pace.",
+      "pt": "Daily routines naturally align you with people sharing your pace.",
+      "fr": "Daily routines naturally align you with people sharing your pace.",
+      "it": "Daily routines naturally align you with people sharing your pace.",
+      "de": "Daily routines naturally align you with people sharing your pace.",
+      "ar": "Daily routines naturally align you with people sharing your pace.",
+      "tr": "Daily routines naturally align you with people sharing your pace."
+    },
+    "why_not_i18n": {
+      "ru": "Нужна хотя бы минимальная открытость — взгляд и короткая фраза.",
+      "en": "Requires small open signals since most guests keep to themselves.",
+      "es": "Requires small open signals since most guests keep to themselves.",
+      "pt": "Requires small open signals since most guests keep to themselves.",
+      "fr": "Requires small open signals since most guests keep to themselves.",
+      "it": "Requires small open signals since most guests keep to themselves.",
+      "de": "Requires small open signals since most guests keep to themselves.",
+      "ar": "Requires small open signals since most guests keep to themselves.",
+      "tr": "Requires small open signals since most guests keep to themselves."
+    },
+    "weights": {
+      "spark_bias": 0.38,
+      "elements": {
+        "earth": 0.8,
+        "water": 0.65
+      },
+      "modalities": {
+        "fixed": 0.75,
+        "mutable": 0.55
+      },
+      "planet_signs": {
+        "Venus": {
+          "Tau": 0.9,
+          "Can": 0.8,
+          "Lib": 0.75
+        }
+      },
+      "houses": {
+        "2": 0.75,
+        "4": 0.8,
+        "3": 0.65
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "volunteering_community",
+    "subgroup": "inner",
+    "icon_key": "heart",
+    "name_i18n": {
+      "ru": "Волонтёрство и локальные инициативы",
+      "en": "Volunteering & Local Causes",
+      "es": "Volunteering & Local Causes",
+      "pt": "Volunteering & Local Causes",
+      "fr": "Volunteering & Local Causes",
+      "it": "Volunteering & Local Causes",
+      "de": "Volunteering & Local Causes",
+      "ar": "Volunteering & Local Causes",
+      "tr": "Volunteering & Local Causes"
+    },
+    "short_hook_i18n": {
+      "ru": "Самый честный фильтр доброты, эмпатии и реальной вовлечённости.",
+      "en": "The clearest filter for kindness, empathy, and real integrity.",
+      "es": "The clearest filter for kindness, empathy, and real integrity.",
+      "pt": "The clearest filter for kindness, empathy, and real integrity.",
+      "fr": "The clearest filter for kindness, empathy, and real integrity.",
+      "it": "The clearest filter for kindness, empathy, and real integrity.",
+      "de": "The clearest filter for kindness, empathy, and real integrity.",
+      "ar": "The clearest filter for kindness, empathy, and real integrity.",
+      "tr": "The clearest filter for kindness, empathy, and real integrity."
+    },
+    "why_fits_i18n": {
+      "ru": "Совместное доброе дело мгновенно показывает, совпадают ли ваши ценности.",
+      "en": "Shared service reveals values instantly without dating scripts.",
+      "es": "Shared service reveals values instantly without dating scripts.",
+      "pt": "Shared service reveals values instantly without dating scripts.",
+      "fr": "Shared service reveals values instantly without dating scripts.",
+      "it": "Shared service reveals values instantly without dating scripts.",
+      "de": "Shared service reveals values instantly without dating scripts.",
+      "ar": "Shared service reveals values instantly without dating scripts.",
+      "tr": "Shared service reveals values instantly without dating scripts."
+    },
+    "why_not_i18n": {
+      "ru": "Есть риск привлечь людей с тяжёлыми кризисами при слабых границах.",
+      "en": "Watch out for rescuer dynamics if your boundaries run soft.",
+      "es": "Watch out for rescuer dynamics if your boundaries run soft.",
+      "pt": "Watch out for rescuer dynamics if your boundaries run soft.",
+      "fr": "Watch out for rescuer dynamics if your boundaries run soft.",
+      "it": "Watch out for rescuer dynamics if your boundaries run soft.",
+      "de": "Watch out for rescuer dynamics if your boundaries run soft.",
+      "ar": "Watch out for rescuer dynamics if your boundaries run soft.",
+      "tr": "Watch out for rescuer dynamics if your boundaries run soft."
+    },
+    "weights": {
+      "spark_bias": 0.28,
+      "elements": {
+        "water": 0.9,
+        "earth": 0.65
+      },
+      "modalities": {
+        "mutable": 0.8,
+        "cardinal": 0.55
+      },
+      "planet_signs": {
+        "Neptune": {
+          "Pis": 0.85
+        },
+        "Moon": {
+          "Can": 0.8,
+          "Vir": 0.8
+        }
+      },
+      "houses": {
+        "6": 0.85,
+        "12": 0.85,
+        "11": 0.75
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "galleries_exhibitions",
+    "subgroup": "culture",
+    "icon_key": "palette",
+    "name_i18n": {
+      "ru": "Выставки, галереи и театры",
+      "en": "Galleries, Art & Theater",
+      "es": "Galleries, Art & Theater",
+      "pt": "Galleries, Art & Theater",
+      "fr": "Galleries, Art & Theater",
+      "it": "Galleries, Art & Theater",
+      "de": "Galleries, Art & Theater",
+      "ar": "Galleries, Art & Theater",
+      "tr": "Galleries, Art & Theater"
+    },
+    "short_hook_i18n": {
+      "ru": "Красивая среда, легко обсудить экспозицию без неловкого молчания.",
+      "en": "Rich atmosphere with effortless shared conversation starters.",
+      "es": "Rich atmosphere with effortless shared conversation starters.",
+      "pt": "Rich atmosphere with effortless shared conversation starters.",
+      "fr": "Rich atmosphere with effortless shared conversation starters.",
+      "it": "Rich atmosphere with effortless shared conversation starters.",
+      "de": "Rich atmosphere with effortless shared conversation starters.",
+      "ar": "Rich atmosphere with effortless shared conversation starters.",
+      "tr": "Rich atmosphere with effortless shared conversation starters."
+    },
+    "why_fits_i18n": {
+      "ru": "Эстетическое совпадение сразу создаёт мягкий флёр и взаимный интерес.",
+      "en": "Shared taste and beauty spark warm, classy conversation.",
+      "es": "Shared taste and beauty spark warm, classy conversation.",
+      "pt": "Shared taste and beauty spark warm, classy conversation.",
+      "fr": "Shared taste and beauty spark warm, classy conversation.",
+      "it": "Shared taste and beauty spark warm, classy conversation.",
+      "de": "Shared taste and beauty spark warm, classy conversation.",
+      "ar": "Shared taste and beauty spark warm, classy conversation.",
+      "tr": "Shared taste and beauty spark warm, classy conversation."
+    },
+    "why_not_i18n": {
+      "ru": "Часто люди приходят уже парами, лучше выбирать открытые вернисажи.",
+      "en": "Solo contact works best at openings and after-talks rather than dark halls.",
+      "es": "Solo contact works best at openings and after-talks rather than dark halls.",
+      "pt": "Solo contact works best at openings and after-talks rather than dark halls.",
+      "fr": "Solo contact works best at openings and after-talks rather than dark halls.",
+      "it": "Solo contact works best at openings and after-talks rather than dark halls.",
+      "de": "Solo contact works best at openings and after-talks rather than dark halls.",
+      "ar": "Solo contact works best at openings and after-talks rather than dark halls.",
+      "tr": "Solo contact works best at openings and after-talks rather than dark halls."
+    },
+    "weights": {
+      "spark_bias": 0.56,
+      "elements": {
+        "air": 0.75,
+        "water": 0.7
+      },
+      "modalities": {
+        "fixed": 0.65,
+        "mutable": 0.65
+      },
+      "planet_signs": {
+        "Venus": {
+          "Lib": 0.9,
+          "Pis": 0.85,
+          "Tau": 0.8
+        }
+      },
+      "houses": {
+        "5": 0.85,
+        "7": 0.75,
+        "12": 0.65
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "creative_studios",
+    "subgroup": "culture",
+    "icon_key": "sparkles",
+    "name_i18n": {
+      "ru": "Керамика, фото и творческие мастерские",
+      "en": "Pottery, Photo & Art Studios",
+      "es": "Pottery, Photo & Art Studios",
+      "pt": "Pottery, Photo & Art Studios",
+      "fr": "Pottery, Photo & Art Studios",
+      "it": "Pottery, Photo & Art Studios",
+      "de": "Pottery, Photo & Art Studios",
+      "ar": "Pottery, Photo & Art Studios",
+      "tr": "Pottery, Photo & Art Studios"
+    },
+    "short_hook_i18n": {
+      "ru": "Руки заняты делом, разговор течёт сам собой и легко перейти на кофе.",
+      "en": "Hands-on making removes awkwardness and sparks effortless play.",
+      "es": "Hands-on making removes awkwardness and sparks effortless play.",
+      "pt": "Hands-on making removes awkwardness and sparks effortless play.",
+      "fr": "Hands-on making removes awkwardness and sparks effortless play.",
+      "it": "Hands-on making removes awkwardness and sparks effortless play.",
+      "de": "Hands-on making removes awkwardness and sparks effortless play.",
+      "ar": "Hands-on making removes awkwardness and sparks effortless play.",
+      "tr": "Hands-on making removes awkwardness and sparks effortless play."
+    },
+    "why_fits_i18n": {
+      "ru": "Творческое состояние раскрывает живость и расслабленность без усилий.",
+      "en": "Creating together unlocks relaxed charm and authentic laughter.",
+      "es": "Creating together unlocks relaxed charm and authentic laughter.",
+      "pt": "Creating together unlocks relaxed charm and authentic laughter.",
+      "fr": "Creating together unlocks relaxed charm and authentic laughter.",
+      "it": "Creating together unlocks relaxed charm and authentic laughter.",
+      "de": "Creating together unlocks relaxed charm and authentic laughter.",
+      "ar": "Creating together unlocks relaxed charm and authentic laughter.",
+      "tr": "Creating together unlocks relaxed charm and authentic laughter."
+    },
+    "why_not_i18n": {
+      "ru": "В разовых мастер-классах сложнее закрепить контакт без второго шага.",
+      "en": "One-off classes need a confident follow-up to continue outside.",
+      "es": "One-off classes need a confident follow-up to continue outside.",
+      "pt": "One-off classes need a confident follow-up to continue outside.",
+      "fr": "One-off classes need a confident follow-up to continue outside.",
+      "it": "One-off classes need a confident follow-up to continue outside.",
+      "de": "One-off classes need a confident follow-up to continue outside.",
+      "ar": "One-off classes need a confident follow-up to continue outside.",
+      "tr": "One-off classes need a confident follow-up to continue outside."
+    },
+    "weights": {
+      "spark_bias": 0.62,
+      "elements": {
+        "water": 0.7,
+        "fire": 0.6,
+        "air": 0.55
+      },
+      "modalities": {
+        "mutable": 0.8,
+        "fixed": 0.55
+      },
+      "planet_signs": {
+        "Venus": {
+          "Lib": 0.85,
+          "Pis": 0.8,
+          "Leo": 0.8
+        }
+      },
+      "houses": {
+        "5": 0.95,
+        "3": 0.7,
+        "11": 0.65
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "concerts_festivals",
+    "subgroup": "culture",
+    "icon_key": "music",
+    "name_i18n": {
+      "ru": "Концерты, джаз-вечера и фестивали",
+      "en": "Live Music & Festivals",
+      "es": "Live Music & Festivals",
+      "pt": "Live Music & Festivals",
+      "fr": "Live Music & Festivals",
+      "it": "Live Music & Festivals",
+      "de": "Live Music & Festivals",
+      "ar": "Live Music & Festivals",
+      "tr": "Live Music & Festivals"
+    },
+    "short_hook_i18n": {
+      "ru": "Общие эмоции и драйв музыки заменяют десяток неловких вопросов.",
+      "en": "Shared live emotion creates an instant bond around music.",
+      "es": "Shared live emotion creates an instant bond around music.",
+      "pt": "Shared live emotion creates an instant bond around music.",
+      "fr": "Shared live emotion creates an instant bond around music.",
+      "it": "Shared live emotion creates an instant bond around music.",
+      "de": "Shared live emotion creates an instant bond around music.",
+      "ar": "Shared live emotion creates an instant bond around music.",
+      "tr": "Shared live emotion creates an instant bond around music."
+    },
+    "why_fits_i18n": {
+      "ru": "Общий вкус к музыке сразу сближает по темпераменту.",
+      "en": "Matching musical vibe is an immediate shortcut to chemistry.",
+      "es": "Matching musical vibe is an immediate shortcut to chemistry.",
+      "pt": "Matching musical vibe is an immediate shortcut to chemistry.",
+      "fr": "Matching musical vibe is an immediate shortcut to chemistry.",
+      "it": "Matching musical vibe is an immediate shortcut to chemistry.",
+      "de": "Matching musical vibe is an immediate shortcut to chemistry.",
+      "ar": "Matching musical vibe is an immediate shortcut to chemistry.",
+      "tr": "Matching musical vibe is an immediate shortcut to chemistry."
+    },
+    "why_not_i18n": {
+      "ru": "В громкой толпе трудно поговорить и услышать реальные ценности человека.",
+      "en": "Loud crowds make deeper compatibility hard to read early.",
+      "es": "Loud crowds make deeper compatibility hard to read early.",
+      "pt": "Loud crowds make deeper compatibility hard to read early.",
+      "fr": "Loud crowds make deeper compatibility hard to read early.",
+      "it": "Loud crowds make deeper compatibility hard to read early.",
+      "de": "Loud crowds make deeper compatibility hard to read early.",
+      "ar": "Loud crowds make deeper compatibility hard to read early.",
+      "tr": "Loud crowds make deeper compatibility hard to read early."
+    },
+    "weights": {
+      "spark_bias": 0.78,
+      "elements": {
+        "fire": 0.85,
+        "water": 0.65
+      },
+      "modalities": {
+        "mutable": 0.8,
+        "fixed": 0.55
+      },
+      "planet_signs": {
+        "Neptune": {
+          "Pis": 0.85
+        },
+        "Venus": {
+          "Leo": 0.8,
+          "Sag": 0.8
+        }
+      },
+      "houses": {
+        "5": 0.9,
+        "11": 0.85,
+        "12": 0.65
+      },
+      "penalty_elements": {
+        "earth": 0.25
+      }
+    }
+  },
+  {
+    "id": "gastro_tastings",
+    "subgroup": "culture",
+    "icon_key": "utensils",
+    "name_i18n": {
+      "ru": "Дегустации, кулинарные клубы и ужины",
+      "en": "Culinary Clubs & Tastings",
+      "es": "Culinary Clubs & Tastings",
+      "pt": "Culinary Clubs & Tastings",
+      "fr": "Culinary Clubs & Tastings",
+      "it": "Culinary Clubs & Tastings",
+      "de": "Culinary Clubs & Tastings",
+      "ar": "Culinary Clubs & Tastings",
+      "tr": "Culinary Clubs & Tastings"
+    },
+    "short_hook_i18n": {
+      "ru": "Наслаждение вкусом, тёплая атмосфера и взрослый спокойный контингент.",
+      "en": "Sensory warmth, shared food, and mature unhurried company.",
+      "es": "Sensory warmth, shared food, and mature unhurried company.",
+      "pt": "Sensory warmth, shared food, and mature unhurried company.",
+      "fr": "Sensory warmth, shared food, and mature unhurried company.",
+      "it": "Sensory warmth, shared food, and mature unhurried company.",
+      "de": "Sensory warmth, shared food, and mature unhurried company.",
+      "ar": "Sensory warmth, shared food, and mature unhurried company.",
+      "tr": "Sensory warmth, shared food, and mature unhurried company."
+    },
+    "why_fits_i18n": {
+      "ru": "Телесный комфорт и эстетика раскрывают вашу чувственность лучше всего.",
+      "en": "Good food and cozy ambience bring out easy, grounded warmth.",
+      "es": "Good food and cozy ambience bring out easy, grounded warmth.",
+      "pt": "Good food and cozy ambience bring out easy, grounded warmth.",
+      "fr": "Good food and cozy ambience bring out easy, grounded warmth.",
+      "it": "Good food and cozy ambience bring out easy, grounded warmth.",
+      "de": "Good food and cozy ambience bring out easy, grounded warmth.",
+      "ar": "Good food and cozy ambience bring out easy, grounded warmth.",
+      "tr": "Good food and cozy ambience bring out easy, grounded warmth."
+    },
+    "why_not_i18n": {
+      "ru": "При высоком темпе жизни формат может казаться чересчур размеренным.",
+      "en": "Can feel too slow-paced if you prefer kinetic movement.",
+      "es": "Can feel too slow-paced if you prefer kinetic movement.",
+      "pt": "Can feel too slow-paced if you prefer kinetic movement.",
+      "fr": "Can feel too slow-paced if you prefer kinetic movement.",
+      "it": "Can feel too slow-paced if you prefer kinetic movement.",
+      "de": "Can feel too slow-paced if you prefer kinetic movement.",
+      "ar": "Can feel too slow-paced if you prefer kinetic movement.",
+      "tr": "Can feel too slow-paced if you prefer kinetic movement."
+    },
+    "weights": {
+      "spark_bias": 0.5,
+      "elements": {
+        "earth": 0.85,
+        "water": 0.55
+      },
+      "modalities": {
+        "fixed": 0.8,
+        "cardinal": 0.5
+      },
+      "planet_signs": {
+        "Venus": {
+          "Tau": 0.95,
+          "Lib": 0.85
+        }
+      },
+      "houses": {
+        "2": 0.85,
+        "5": 0.8,
+        "7": 0.7
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "solo_travel_retreats",
+    "subgroup": "travel",
+    "icon_key": "plane",
+    "name_i18n": {
+      "ru": "Путешествия и тематические ретриты",
+      "en": "Travel & Curated Retreats",
+      "es": "Travel & Curated Retreats",
+      "pt": "Travel & Curated Retreats",
+      "fr": "Travel & Curated Retreats",
+      "it": "Travel & Curated Retreats",
+      "de": "Travel & Curated Retreats",
+      "ar": "Travel & Curated Retreats",
+      "tr": "Travel & Curated Retreats"
+    },
+    "short_hook_i18n": {
+      "ru": "Смена обстановки выключает бытовую броню и открывает к новым людям.",
+      "en": "New settings drop old armor and invite genuine serendipity.",
+      "es": "New settings drop old armor and invite genuine serendipity.",
+      "pt": "New settings drop old armor and invite genuine serendipity.",
+      "fr": "New settings drop old armor and invite genuine serendipity.",
+      "it": "New settings drop old armor and invite genuine serendipity.",
+      "de": "New settings drop old armor and invite genuine serendipity.",
+      "ar": "New settings drop old armor and invite genuine serendipity.",
+      "tr": "New settings drop old armor and invite genuine serendipity."
+    },
+    "why_fits_i18n": {
+      "ru": "В поездке вы легче всего выходите в ресурсное состояние и открытый контакт.",
+      "en": "Away from routine, your natural magnetism opens effortlessly.",
+      "es": "Away from routine, your natural magnetism opens effortlessly.",
+      "pt": "Away from routine, your natural magnetism opens effortlessly.",
+      "fr": "Away from routine, your natural magnetism opens effortlessly.",
+      "it": "Away from routine, your natural magnetism opens effortlessly.",
+      "de": "Away from routine, your natural magnetism opens effortlessly.",
+      "ar": "Away from routine, your natural magnetism opens effortlessly.",
+      "tr": "Away from routine, your natural magnetism opens effortlessly."
+    },
+    "why_not_i18n": {
+      "ru": "Разные города проживания требуют ясного плана, если всё станет серьёзно.",
+      "en": "Long distance requires clear planning once feelings deepen.",
+      "es": "Long distance requires clear planning once feelings deepen.",
+      "pt": "Long distance requires clear planning once feelings deepen.",
+      "fr": "Long distance requires clear planning once feelings deepen.",
+      "it": "Long distance requires clear planning once feelings deepen.",
+      "de": "Long distance requires clear planning once feelings deepen.",
+      "ar": "Long distance requires clear planning once feelings deepen.",
+      "tr": "Long distance requires clear planning once feelings deepen."
+    },
+    "weights": {
+      "spark_bias": 0.7,
+      "elements": {
+        "fire": 0.8,
+        "air": 0.7
+      },
+      "modalities": {
+        "mutable": 0.9,
+        "cardinal": 0.55
+      },
+      "planet_signs": {
+        "Jupiter": {
+          "Sag": 0.95,
+          "Gem": 0.7
+        }
+      },
+      "houses": {
+        "9": 0.95,
+        "12": 0.7,
+        "3": 0.6
+      },
+      "penalty_elements": {
+        "earth": 0.2
+      }
+    }
+  },
+  {
+    "id": "language_exchanges",
+    "subgroup": "travel",
+    "icon_key": "globe",
+    "name_i18n": {
+      "ru": "Языковые клубы и международные встречи",
+      "en": "Language Exchanges & Expats",
+      "es": "Language Exchanges & Expats",
+      "pt": "Language Exchanges & Expats",
+      "fr": "Language Exchanges & Expats",
+      "it": "Language Exchanges & Expats",
+      "de": "Language Exchanges & Expats",
+      "ar": "Language Exchanges & Expats",
+      "tr": "Language Exchanges & Expats"
+    },
+    "short_hook_i18n": {
+      "ru": "Люди, открытые к другим культурам, быстрее включаются в живой диалог.",
+      "en": "Culturally curious peers eager for lively, open conversation.",
+      "es": "Culturally curious peers eager for lively, open conversation.",
+      "pt": "Culturally curious peers eager for lively, open conversation.",
+      "fr": "Culturally curious peers eager for lively, open conversation.",
+      "it": "Culturally curious peers eager for lively, open conversation.",
+      "de": "Culturally curious peers eager for lively, open conversation.",
+      "ar": "Culturally curious peers eager for lively, open conversation.",
+      "tr": "Culturally curious peers eager for lively, open conversation."
+    },
+    "why_fits_i18n": {
+      "ru": "Лёгкое переключение языков и тем даёт мощный воздух и вдохновение.",
+      "en": "Curiosity and playfulness make first conversations fly.",
+      "es": "Curiosity and playfulness make first conversations fly.",
+      "pt": "Curiosity and playfulness make first conversations fly.",
+      "fr": "Curiosity and playfulness make first conversations fly.",
+      "it": "Curiosity and playfulness make first conversations fly.",
+      "de": "Curiosity and playfulness make first conversations fly.",
+      "ar": "Curiosity and playfulness make first conversations fly.",
+      "tr": "Curiosity and playfulness make first conversations fly."
+    },
+    "why_not_i18n": {
+      "ru": "Часто аудитория переезжает — проверяйте совпадение планов на страну.",
+      "en": "High mobility means aligning early on where you both want to live.",
+      "es": "High mobility means aligning early on where you both want to live.",
+      "pt": "High mobility means aligning early on where you both want to live.",
+      "fr": "High mobility means aligning early on where you both want to live.",
+      "it": "High mobility means aligning early on where you both want to live.",
+      "de": "High mobility means aligning early on where you both want to live.",
+      "ar": "High mobility means aligning early on where you both want to live.",
+      "tr": "High mobility means aligning early on where you both want to live."
+    },
+    "weights": {
+      "spark_bias": 0.6,
+      "elements": {
+        "air": 0.9,
+        "fire": 0.5
+      },
+      "modalities": {
+        "mutable": 0.9,
+        "cardinal": 0.5
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Gem": 0.9,
+          "Sag": 0.85
+        }
+      },
+      "houses": {
+        "9": 0.9,
+        "3": 0.9,
+        "11": 0.7
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "nature_parks_dogs",
+    "subgroup": "travel",
+    "icon_key": "trees",
+    "name_i18n": {
+      "ru": "Парки, набережные и прогулки с питомцами",
+      "en": "Parks, Waterfronts & Dog Walks",
+      "es": "Parks, Waterfronts & Dog Walks",
+      "pt": "Parks, Waterfronts & Dog Walks",
+      "fr": "Parks, Waterfronts & Dog Walks",
+      "it": "Parks, Waterfronts & Dog Walks",
+      "de": "Parks, Waterfronts & Dog Walks",
+      "ar": "Parks, Waterfronts & Dog Walks",
+      "tr": "Parks, Waterfronts & Dog Walks"
+    },
+    "short_hook_i18n": {
+      "ru": "Естественный ритм, спокойная улыбка и нулевое давление.",
+      "en": "Unhurried calm, easy smiles, and zero forced dating pressure.",
+      "es": "Unhurried calm, easy smiles, and zero forced dating pressure.",
+      "pt": "Unhurried calm, easy smiles, and zero forced dating pressure.",
+      "fr": "Unhurried calm, easy smiles, and zero forced dating pressure.",
+      "it": "Unhurried calm, easy smiles, and zero forced dating pressure.",
+      "de": "Unhurried calm, easy smiles, and zero forced dating pressure.",
+      "ar": "Unhurried calm, easy smiles, and zero forced dating pressure.",
+      "tr": "Unhurried calm, easy smiles, and zero forced dating pressure."
+    },
+    "why_fits_i18n": {
+      "ru": "Свежий воздух и питомцы мгновенно ломают барьер первого слова.",
+      "en": "Walks and pets break the ice with effortless authentic warmth.",
+      "es": "Walks and pets break the ice with effortless authentic warmth.",
+      "pt": "Walks and pets break the ice with effortless authentic warmth.",
+      "fr": "Walks and pets break the ice with effortless authentic warmth.",
+      "it": "Walks and pets break the ice with effortless authentic warmth.",
+      "de": "Walks and pets break the ice with effortless authentic warmth.",
+      "ar": "Walks and pets break the ice with effortless authentic warmth.",
+      "tr": "Walks and pets break the ice with effortless authentic warmth."
+    },
+    "why_not_i18n": {
+      "ru": "Контакт возникает реже без привычки регулярно гулять в одних точках.",
+      "en": "Works best as a steady habit along the same favorite loop.",
+      "es": "Works best as a steady habit along the same favorite loop.",
+      "pt": "Works best as a steady habit along the same favorite loop.",
+      "fr": "Works best as a steady habit along the same favorite loop.",
+      "it": "Works best as a steady habit along the same favorite loop.",
+      "de": "Works best as a steady habit along the same favorite loop.",
+      "ar": "Works best as a steady habit along the same favorite loop.",
+      "tr": "Works best as a steady habit along the same favorite loop."
+    },
+    "weights": {
+      "spark_bias": 0.44,
+      "elements": {
+        "earth": 0.75,
+        "water": 0.65
+      },
+      "modalities": {
+        "mutable": 0.75,
+        "fixed": 0.6
+      },
+      "planet_signs": {
+        "Moon": {
+          "Tau": 0.8,
+          "Can": 0.8,
+          "Vir": 0.75
+        }
+      },
+      "houses": {
+        "6": 0.8,
+        "4": 0.75,
+        "12": 0.6
+      },
+      "penalty_elements": {}
+    }
+  },
+  {
+    "id": "spiritual_retreats",
+    "subgroup": "travel",
+    "icon_key": "moon",
+    "name_i18n": {
+      "ru": "Йога-туры и смысловые ретриты",
+      "en": "Mindfulness & Inner Retreats",
+      "es": "Mindfulness & Inner Retreats",
+      "pt": "Mindfulness & Inner Retreats",
+      "fr": "Mindfulness & Inner Retreats",
+      "it": "Mindfulness & Inner Retreats",
+      "de": "Mindfulness & Inner Retreats",
+      "ar": "Mindfulness & Inner Retreats",
+      "tr": "Mindfulness & Inner Retreats"
+    },
+    "short_hook_i18n": {
+      "ru": "Тишина, честный разговор о ценностях и высокая эмпатия участников.",
+      "en": "Calm depth, shared self-awareness, and sincere conversations.",
+      "es": "Calm depth, shared self-awareness, and sincere conversations.",
+      "pt": "Calm depth, shared self-awareness, and sincere conversations.",
+      "fr": "Calm depth, shared self-awareness, and sincere conversations.",
+      "it": "Calm depth, shared self-awareness, and sincere conversations.",
+      "de": "Calm depth, shared self-awareness, and sincere conversations.",
+      "ar": "Calm depth, shared self-awareness, and sincere conversations.",
+      "tr": "Calm depth, shared self-awareness, and sincere conversations."
+    },
+    "why_fits_i18n": {
+      "ru": "Сразу встречаются люди, которым важен внутренний рост, а не витрина.",
+      "en": "Attracts introspective people committed to real emotional growth.",
+      "es": "Attracts introspective people committed to real emotional growth.",
+      "pt": "Attracts introspective people committed to real emotional growth.",
+      "fr": "Attracts introspective people committed to real emotional growth.",
+      "it": "Attracts introspective people committed to real emotional growth.",
+      "de": "Attracts introspective people committed to real emotional growth.",
+      "ar": "Attracts introspective people committed to real emotional growth.",
+      "tr": "Attracts introspective people committed to real emotional growth."
+    },
+    "why_not_i18n": {
+      "ru": "Иногда маскируется уход от реальных земных обязательств и границ.",
+      "en": "Watch for spiritual bypassing of practical accountability.",
+      "es": "Watch for spiritual bypassing of practical accountability.",
+      "pt": "Watch for spiritual bypassing of practical accountability.",
+      "fr": "Watch for spiritual bypassing of practical accountability.",
+      "it": "Watch for spiritual bypassing of practical accountability.",
+      "de": "Watch for spiritual bypassing of practical accountability.",
+      "ar": "Watch for spiritual bypassing of practical accountability.",
+      "tr": "Watch for spiritual bypassing of practical accountability."
+    },
+    "weights": {
+      "spark_bias": 0.42,
+      "elements": {
+        "water": 0.9,
+        "air": 0.4
+      },
+      "modalities": {
+        "mutable": 0.85,
+        "fixed": 0.5
+      },
+      "planet_signs": {
+        "Neptune": {
+          "Pis": 0.9
+        }
+      },
+      "houses": {
+        "12": 0.95,
+        "9": 0.85,
+        "8": 0.65
+      },
+      "penalty_elements": {
+        "earth": 0.35
+      }
+    }
+  },
+  {
+    "id": "dating_apps_cold",
+    "subgroup": "digital_night",
+    "icon_key": "smartphone",
+    "name_i18n": {
+      "ru": "Холодные дейтинг-приложения (свайпы)",
+      "en": "Cold Swipe Dating Apps",
+      "es": "Cold Swipe Dating Apps",
+      "pt": "Cold Swipe Dating Apps",
+      "fr": "Cold Swipe Dating Apps",
+      "it": "Cold Swipe Dating Apps",
+      "de": "Cold Swipe Dating Apps",
+      "ar": "Cold Swipe Dating Apps",
+      "tr": "Cold Swipe Dating Apps"
+    },
+    "short_hook_i18n": {
+      "ru": "Широкий охват, но высокий риск усталости от переписок и пустых встреч.",
+      "en": "Wide reach, but high fatigue from endless swiping and ghosting.",
+      "es": "Wide reach, but high fatigue from endless swiping and ghosting.",
+      "pt": "Wide reach, but high fatigue from endless swiping and ghosting.",
+      "fr": "Wide reach, but high fatigue from endless swiping and ghosting.",
+      "it": "Wide reach, but high fatigue from endless swiping and ghosting.",
+      "de": "Wide reach, but high fatigue from endless swiping and ghosting.",
+      "ar": "Wide reach, but high fatigue from endless swiping and ghosting.",
+      "tr": "Wide reach, but high fatigue from endless swiping and ghosting."
+    },
+    "why_fits_i18n": {
+      "ru": "Подходит только при строгом фильтре и быстром переводе в живую встречу.",
+      "en": "Only works well with strict filters and fast moves to real coffee.",
+      "es": "Only works well with strict filters and fast moves to real coffee.",
+      "pt": "Only works well with strict filters and fast moves to real coffee.",
+      "fr": "Only works well with strict filters and fast moves to real coffee.",
+      "it": "Only works well with strict filters and fast moves to real coffee.",
+      "de": "Only works well with strict filters and fast moves to real coffee.",
+      "ar": "Only works well with strict filters and fast moves to real coffee.",
+      "tr": "Only works well with strict filters and fast moves to real coffee."
+    },
+    "why_not_i18n": {
+      "ru": "По вашей карте бесконечный отбор по фото быстро сжигает самооценку и тепло.",
+      "en": "Your chart drains fast from photo-judging, ambiguity, and ghosting.",
+      "es": "Your chart drains fast from photo-judging, ambiguity, and ghosting.",
+      "pt": "Your chart drains fast from photo-judging, ambiguity, and ghosting.",
+      "fr": "Your chart drains fast from photo-judging, ambiguity, and ghosting.",
+      "it": "Your chart drains fast from photo-judging, ambiguity, and ghosting.",
+      "de": "Your chart drains fast from photo-judging, ambiguity, and ghosting.",
+      "ar": "Your chart drains fast from photo-judging, ambiguity, and ghosting.",
+      "tr": "Your chart drains fast from photo-judging, ambiguity, and ghosting."
+    },
+    "weights": {
+      "spark_bias": 0.58,
+      "elements": {
+        "air": 0.8,
+        "fire": 0.45
+      },
+      "modalities": {
+        "mutable": 0.7,
+        "cardinal": 0.5
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Gem": 0.75,
+          "Aqu": 0.7
+        }
+      },
+      "houses": {
+        "3": 0.6,
+        "11": 0.65
+      },
+      "penalty_elements": {
+        "water": 0.7,
+        "earth": 0.55
+      }
+    }
+  },
+  {
+    "id": "loud_nightclubs",
+    "subgroup": "digital_night",
+    "icon_key": "flame",
+    "name_i18n": {
+      "ru": "Шумные ночные клубы и бары",
+      "en": "Loud Nightclubs & Crowded Bars",
+      "es": "Loud Nightclubs & Crowded Bars",
+      "pt": "Loud Nightclubs & Crowded Bars",
+      "fr": "Loud Nightclubs & Crowded Bars",
+      "it": "Loud Nightclubs & Crowded Bars",
+      "de": "Loud Nightclubs & Crowded Bars",
+      "ar": "Loud Nightclubs & Crowded Bars",
+      "tr": "Loud Nightclubs & Crowded Bars"
+    },
+    "short_hook_i18n": {
+      "ru": "Много драйва и флирта, но мало условий для настоящего диалога.",
+      "en": "High sensory thrill, very little space for real conversation.",
+      "es": "High sensory thrill, very little space for real conversation.",
+      "pt": "High sensory thrill, very little space for real conversation.",
+      "fr": "High sensory thrill, very little space for real conversation.",
+      "it": "High sensory thrill, very little space for real conversation.",
+      "de": "High sensory thrill, very little space for real conversation.",
+      "ar": "High sensory thrill, very little space for real conversation.",
+      "tr": "High sensory thrill, very little space for real conversation."
+    },
+    "why_fits_i18n": {
+      "ru": "Работает только как редкая встряска ради настроения и танца.",
+      "en": "Fine for a wild night out, rarely ideal for building steady trust.",
+      "es": "Fine for a wild night out, rarely ideal for building steady trust.",
+      "pt": "Fine for a wild night out, rarely ideal for building steady trust.",
+      "fr": "Fine for a wild night out, rarely ideal for building steady trust.",
+      "it": "Fine for a wild night out, rarely ideal for building steady trust.",
+      "de": "Fine for a wild night out, rarely ideal for building steady trust.",
+      "ar": "Fine for a wild night out, rarely ideal for building steady trust.",
+      "tr": "Fine for a wild night out, rarely ideal for building steady trust."
+    },
+    "why_not_i18n": {
+      "ru": "Громкий шум и поверхностный флирт дают быстрое истощение и разочарование.",
+      "en": "Noise and shallow surface energy leave your chart drained and guarded.",
+      "es": "Noise and shallow surface energy leave your chart drained and guarded.",
+      "pt": "Noise and shallow surface energy leave your chart drained and guarded.",
+      "fr": "Noise and shallow surface energy leave your chart drained and guarded.",
+      "it": "Noise and shallow surface energy leave your chart drained and guarded.",
+      "de": "Noise and shallow surface energy leave your chart drained and guarded.",
+      "ar": "Noise and shallow surface energy leave your chart drained and guarded.",
+      "tr": "Noise and shallow surface energy leave your chart drained and guarded."
+    },
+    "weights": {
+      "spark_bias": 0.82,
+      "elements": {
+        "fire": 0.9,
+        "water": 0.3
+      },
+      "modalities": {
+        "fixed": 0.65,
+        "cardinal": 0.6
+      },
+      "planet_signs": {
+        "Mars": {
+          "Ari": 0.8,
+          "Leo": 0.8
+        }
+      },
+      "houses": {
+        "5": 0.7,
+        "8": 0.75
+      },
+      "penalty_elements": {
+        "earth": 0.75,
+        "water": 0.65
+      }
+    }
+  },
+  {
+    "id": "anonymous_chats",
+    "subgroup": "digital_night",
+    "icon_key": "message-circle",
+    "name_i18n": {
+      "ru": "Анонимные чаты и форумы без лиц",
+      "en": "Anonymous Online Chats",
+      "es": "Anonymous Online Chats",
+      "pt": "Anonymous Online Chats",
+      "fr": "Anonymous Online Chats",
+      "it": "Anonymous Online Chats",
+      "de": "Anonymous Online Chats",
+      "ar": "Anonymous Online Chats",
+      "tr": "Anonymous Online Chats"
+    },
+    "short_hook_i18n": {
+      "ru": "Лёгкость текста, но высокая доля иллюзий и несовпадения в реальности.",
+      "en": "Easy texting, high risk of projection and real-life mismatch.",
+      "es": "Easy texting, high risk of projection and real-life mismatch.",
+      "pt": "Easy texting, high risk of projection and real-life mismatch.",
+      "fr": "Easy texting, high risk of projection and real-life mismatch.",
+      "it": "Easy texting, high risk of projection and real-life mismatch.",
+      "de": "Easy texting, high risk of projection and real-life mismatch.",
+      "ar": "Easy texting, high risk of projection and real-life mismatch.",
+      "tr": "Easy texting, high risk of projection and real-life mismatch."
+    },
+    "why_fits_i18n": {
+      "ru": "Допустимо только для лёгкого обмена идеями без эмоциональной ставки.",
+      "en": "Best kept for casual ideas without investing emotional hopes.",
+      "es": "Best kept for casual ideas without investing emotional hopes.",
+      "pt": "Best kept for casual ideas without investing emotional hopes.",
+      "fr": "Best kept for casual ideas without investing emotional hopes.",
+      "it": "Best kept for casual ideas without investing emotional hopes.",
+      "de": "Best kept for casual ideas without investing emotional hopes.",
+      "ar": "Best kept for casual ideas without investing emotional hopes.",
+      "tr": "Best kept for casual ideas without investing emotional hopes."
+    },
+    "why_not_i18n": {
+      "ru": "Без реального взгляда и поступков фантазия быстро подменяет живого человека.",
+      "en": "Fantasy easily replaces reality when you cannot see real behavior.",
+      "es": "Fantasy easily replaces reality when you cannot see real behavior.",
+      "pt": "Fantasy easily replaces reality when you cannot see real behavior.",
+      "fr": "Fantasy easily replaces reality when you cannot see real behavior.",
+      "it": "Fantasy easily replaces reality when you cannot see real behavior.",
+      "de": "Fantasy easily replaces reality when you cannot see real behavior.",
+      "ar": "Fantasy easily replaces reality when you cannot see real behavior.",
+      "tr": "Fantasy easily replaces reality when you cannot see real behavior."
+    },
+    "weights": {
+      "spark_bias": 0.5,
+      "elements": {
+        "air": 0.75
+      },
+      "modalities": {
+        "mutable": 0.7
+      },
+      "planet_signs": {},
+      "houses": {
+        "12": 0.6,
+        "11": 0.55
+      },
+      "penalty_elements": {
+        "earth": 0.8,
+        "fire": 0.55
+      }
+    }
+  },
+  {
+    "id": "speed_dating",
+    "subgroup": "digital_night",
+    "icon_key": "clock",
+    "name_i18n": {
+      "ru": "Быстрые свидания (speed-dating)",
+      "en": "Fast Speed-Dating Events",
+      "es": "Fast Speed-Dating Events",
+      "pt": "Fast Speed-Dating Events",
+      "fr": "Fast Speed-Dating Events",
+      "it": "Fast Speed-Dating Events",
+      "de": "Fast Speed-Dating Events",
+      "ar": "Fast Speed-Dating Events",
+      "tr": "Fast Speed-Dating Events"
+    },
+    "short_hook_i18n": {
+      "ru": "Быстрая проверка первого впечатления за 5 минут на человека.",
+      "en": "Rapid first-impression sorting in five-minute sprints.",
+      "es": "Rapid first-impression sorting in five-minute sprints.",
+      "pt": "Rapid first-impression sorting in five-minute sprints.",
+      "fr": "Rapid first-impression sorting in five-minute sprints.",
+      "it": "Rapid first-impression sorting in five-minute sprints.",
+      "de": "Rapid first-impression sorting in five-minute sprints.",
+      "ar": "Rapid first-impression sorting in five-minute sprints.",
+      "tr": "Rapid first-impression sorting in five-minute sprints."
+    },
+    "why_fits_i18n": {
+      "ru": "Даёт тренировку лёгкого разговора, если не ждать сразу судьбу.",
+      "en": "Useful social warm-up if treated lightly with zero pressure.",
+      "es": "Useful social warm-up if treated lightly with zero pressure.",
+      "pt": "Useful social warm-up if treated lightly with zero pressure.",
+      "fr": "Useful social warm-up if treated lightly with zero pressure.",
+      "it": "Useful social warm-up if treated lightly with zero pressure.",
+      "de": "Useful social warm-up if treated lightly with zero pressure.",
+      "ar": "Useful social warm-up if treated lightly with zero pressure.",
+      "tr": "Useful social warm-up if treated lightly with zero pressure."
+    },
+    "why_not_i18n": {
+      "ru": "Спешка и таймер мешают раскрыться глубоким и спокойным людям.",
+      "en": "Timer pressure shuts down warmth and hides quieter real matches.",
+      "es": "Timer pressure shuts down warmth and hides quieter real matches.",
+      "pt": "Timer pressure shuts down warmth and hides quieter real matches.",
+      "fr": "Timer pressure shuts down warmth and hides quieter real matches.",
+      "it": "Timer pressure shuts down warmth and hides quieter real matches.",
+      "de": "Timer pressure shuts down warmth and hides quieter real matches.",
+      "ar": "Timer pressure shuts down warmth and hides quieter real matches.",
+      "tr": "Timer pressure shuts down warmth and hides quieter real matches."
+    },
+    "weights": {
+      "spark_bias": 0.68,
+      "elements": {
+        "air": 0.85,
+        "fire": 0.7
+      },
+      "modalities": {
+        "cardinal": 0.8,
+        "mutable": 0.6
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Gem": 0.8
+        },
+        "Mars": {
+          "Ari": 0.75
+        }
+      },
+      "houses": {
+        "3": 0.75,
+        "7": 0.55
+      },
+      "penalty_elements": {
+        "water": 0.75,
+        "earth": 0.5
+      }
+    }
+  }
+]

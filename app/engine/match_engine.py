@@ -11,10 +11,11 @@ from app.engine.core.constants import SIGN_RULERS_BY_ID, SIGNS_SHORT
 from app.engine.core.models import BirthInput, sanitize_house_system
 from app.engine.core.utils import compute_tz_metadata, get_utc_jd_from_input, norm_date
 from app.engine.match_growth import extract_career_blockers
+from app.engine.partner_match import calculate_partner_match
 from app.engine.star_twins import find_star_matches
 
-MATCH_ALGO_VERSION = "match_v6.3"
-SUPPORTED_TOPICS = ("career", "education", "sport", "pets")
+MATCH_ALGO_VERSION = "match_v7.2"
+SUPPORTED_TOPICS = ("career", "education", "sport", "pets", "partner")
 SUPPORTED_LANGS = ("ru", "en", "es", "pt", "fr", "it", "de", "ar", "tr")
 
 CATALOG_DIR = Path(__file__).resolve().parent.parent / "data" / "match_catalogs"
@@ -579,6 +580,7 @@ def _compute_chart_signature(
     house_scores: Dict[int, float] = {h: 0.0 for h in range(1, 13)}
     house_planet_counts: Dict[int, int] = {h: 0 for h in range(1, 13)}
     house_rulers: Dict[int, int] = {}
+    house_ruler_planets: Dict[int, str] = {}
     mc_sign = "Ari"
     asc_sign = "Ari"
 
@@ -605,6 +607,7 @@ def _compute_chart_signature(
             ruler_p = planet_map.get(ruler_name)
             if ruler_p:
                 house_rulers[h_num] = int(ruler_p.get("house") or 1)
+                house_ruler_planets[h_num] = ruler_name
 
     # Pairwise aspects (strict <= 6.0 deg orb among CORE_PLANETS; include ASC/MC only if has_birth_time)
     aspect_names = sorted(CORE_PLANETS)
@@ -674,6 +677,7 @@ def _compute_chart_signature(
         "house_scores": house_scores,
         "house_planet_counts": house_planet_counts,
         "house_rulers": house_rulers,
+        "house_ruler_planets": house_ruler_planets,
         "asc_sign": asc_sign,
         "mc_sign": mc_sign,
         "aspects_lookup": aspects_lookup,
@@ -2804,6 +2808,20 @@ def calculate_match_score(
         house_system=house_system,
         node_type=node_type,
     )
+
+    if clean_topic == "partner":
+        return calculate_partner_match(
+            sig=sig,
+            lang=clean_lang,
+            birth_date=birth_date,
+            birth_time=birth_time,
+            has_birth_time=is_full,
+            lat=lat,
+            lon=lon,
+            tz=tz,
+            tz_offset=tz_offset,
+            house_system=house_system,
+        )
 
     items = _CATALOGS.get(clean_topic) or []
     clean_subtype = (subtype or "").strip().lower() or None

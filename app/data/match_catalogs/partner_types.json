@@ -1,0 +1,1892 @@
+[
+  {
+    "id": "steady_architect",
+    "subgroup": "builder",
+    "icon_key": "shield",
+    "name_i18n": {
+      "ru": "Опора и архитектор быта",
+      "en": "Steady Builder & Anchor",
+      "es": "Steady Builder & Anchor",
+      "pt": "Steady Builder & Anchor",
+      "fr": "Steady Builder & Anchor",
+      "it": "Steady Builder & Anchor",
+      "de": "Steady Builder & Anchor",
+      "ar": "Steady Builder & Anchor",
+      "tr": "Steady Builder & Anchor"
+    },
+    "short_hook_i18n": {
+      "ru": "Спокойный, собранный партнёр, который держит слово и строит жизнь по фактам.",
+      "en": "Calm, reliable partner who keeps promises and builds real stability.",
+      "es": "Calm, reliable partner who keeps promises and builds real stability.",
+      "pt": "Calm, reliable partner who keeps promises and builds real stability.",
+      "fr": "Calm, reliable partner who keeps promises and builds real stability.",
+      "it": "Calm, reliable partner who keeps promises and builds real stability.",
+      "de": "Calm, reliable partner who keeps promises and builds real stability.",
+      "ar": "Calm, reliable partner who keeps promises and builds real stability.",
+      "tr": "Calm, reliable partner who keeps promises and builds real stability."
+    },
+    "why_fits_i18n": {
+      "ru": "Вашей карте близок человек, рядом с которым снижается тревога: ясность планов, забота делом и устойчивый ритм.",
+      "en": "Your chart thrives beside someone grounded whose actions speak louder than words.",
+      "es": "Your chart thrives beside someone grounded whose actions speak louder than words.",
+      "pt": "Your chart thrives beside someone grounded whose actions speak louder than words.",
+      "fr": "Your chart thrives beside someone grounded whose actions speak louder than words.",
+      "it": "Your chart thrives beside someone grounded whose actions speak louder than words.",
+      "de": "Your chart thrives beside someone grounded whose actions speak louder than words.",
+      "ar": "Your chart thrives beside someone grounded whose actions speak louder than words.",
+      "tr": "Your chart thrives beside someone grounded whose actions speak louder than words."
+    },
+    "why_not_i18n": {
+      "ru": "Если вам жизненно необходим постоянный драйв и импровизация, ровный характер покажется слишком предсказуемым.",
+      "en": "If you crave constant spontaneity, steady predictability may start feeling flat.",
+      "es": "If you crave constant spontaneity, steady predictability may start feeling flat.",
+      "pt": "If you crave constant spontaneity, steady predictability may start feeling flat.",
+      "fr": "If you crave constant spontaneity, steady predictability may start feeling flat.",
+      "it": "If you crave constant spontaneity, steady predictability may start feeling flat.",
+      "de": "If you crave constant spontaneity, steady predictability may start feeling flat.",
+      "ar": "If you crave constant spontaneity, steady predictability may start feeling flat.",
+      "tr": "If you crave constant spontaneity, steady predictability may start feeling flat."
+    },
+    "weights": {
+      "spark_bias": 0.28,
+      "elements": {
+        "earth": 0.95,
+        "water": 0.35,
+        "air": 0.25,
+        "fire": 0.15
+      },
+      "modalities": {
+        "fixed": 0.85,
+        "cardinal": 0.55
+      },
+      "planet_signs": {
+        "Saturn": {
+          "Cap": 0.9,
+          "Tau": 0.8,
+          "Vir": 0.8
+        },
+        "Venus": {
+          "Tau": 0.85,
+          "Cap": 0.85
+        }
+      },
+      "houses": {
+        "4": 0.8,
+        "7": 0.7,
+        "10": 0.65
+      },
+      "penalty_elements": {
+        "fire": 0.3
+      }
+    }
+  },
+  {
+    "id": "ambitious_strategist",
+    "subgroup": "builder",
+    "icon_key": "trophy",
+    "name_i18n": {
+      "ru": "Сильный стратег с масштабом",
+      "en": "Ambitious Strategist",
+      "es": "Ambitious Strategist",
+      "pt": "Ambitious Strategist",
+      "fr": "Ambitious Strategist",
+      "it": "Ambitious Strategist",
+      "de": "Ambitious Strategist",
+      "ar": "Ambitious Strategist",
+      "tr": "Ambitious Strategist"
+    },
+    "short_hook_i18n": {
+      "ru": "Целеустремлённый партнёр, с которым хочется расти в статусе и доходе.",
+      "en": "Driven partner who inspires shared goals, status, and growth.",
+      "es": "Driven partner who inspires shared goals, status, and growth.",
+      "pt": "Driven partner who inspires shared goals, status, and growth.",
+      "fr": "Driven partner who inspires shared goals, status, and growth.",
+      "it": "Driven partner who inspires shared goals, status, and growth.",
+      "de": "Driven partner who inspires shared goals, status, and growth.",
+      "ar": "Driven partner who inspires shared goals, status, and growth.",
+      "tr": "Driven partner who inspires shared goals, status, and growth."
+    },
+    "why_fits_i18n": {
+      "ru": "Совпадает потребность в уважении, ясных целях и ощущении команды, идущей вверх.",
+      "en": "Shared respect for ambition creates a powerful power-couple dynamic.",
+      "es": "Shared respect for ambition creates a powerful power-couple dynamic.",
+      "pt": "Shared respect for ambition creates a powerful power-couple dynamic.",
+      "fr": "Shared respect for ambition creates a powerful power-couple dynamic.",
+      "it": "Shared respect for ambition creates a powerful power-couple dynamic.",
+      "de": "Shared respect for ambition creates a powerful power-couple dynamic.",
+      "ar": "Shared respect for ambition creates a powerful power-couple dynamic.",
+      "tr": "Shared respect for ambition creates a powerful power-couple dynamic."
+    },
+    "why_not_i18n": {
+      "ru": "Жёсткая ориентация на результат может оставлять мало места для уязвимости и отдыха вдвоём.",
+      "en": "Constant focus on achievement can squeeze out softness and slow downtime.",
+      "es": "Constant focus on achievement can squeeze out softness and slow downtime.",
+      "pt": "Constant focus on achievement can squeeze out softness and slow downtime.",
+      "fr": "Constant focus on achievement can squeeze out softness and slow downtime.",
+      "it": "Constant focus on achievement can squeeze out softness and slow downtime.",
+      "de": "Constant focus on achievement can squeeze out softness and slow downtime.",
+      "ar": "Constant focus on achievement can squeeze out softness and slow downtime.",
+      "tr": "Constant focus on achievement can squeeze out softness and slow downtime."
+    },
+    "weights": {
+      "spark_bias": 0.42,
+      "elements": {
+        "earth": 0.85,
+        "fire": 0.6
+      },
+      "modalities": {
+        "cardinal": 0.9,
+        "fixed": 0.55
+      },
+      "planet_signs": {
+        "Sun": {
+          "Cap": 0.85,
+          "Leo": 0.75
+        },
+        "Mars": {
+          "Cap": 0.85,
+          "Ari": 0.7
+        }
+      },
+      "houses": {
+        "10": 0.9,
+        "7": 0.75,
+        "2": 0.6
+      },
+      "penalty_elements": {
+        "water": 0.25
+      }
+    }
+  },
+  {
+    "id": "practical_craftsman",
+    "subgroup": "builder",
+    "icon_key": "wrench",
+    "name_i18n": {
+      "ru": "Надёжный мастер с руками",
+      "en": "Grounded Craftsman",
+      "es": "Grounded Craftsman",
+      "pt": "Grounded Craftsman",
+      "fr": "Grounded Craftsman",
+      "it": "Grounded Craftsman",
+      "de": "Grounded Craftsman",
+      "ar": "Grounded Craftsman",
+      "tr": "Grounded Craftsman"
+    },
+    "short_hook_i18n": {
+      "ru": "Человек без лишнего пафоса, который решает задачи руками и бережёт уют.",
+      "en": "No-drama partner who solves real problems and treasures cozy comfort.",
+      "es": "No-drama partner who solves real problems and treasures cozy comfort.",
+      "pt": "No-drama partner who solves real problems and treasures cozy comfort.",
+      "fr": "No-drama partner who solves real problems and treasures cozy comfort.",
+      "it": "No-drama partner who solves real problems and treasures cozy comfort.",
+      "de": "No-drama partner who solves real problems and treasures cozy comfort.",
+      "ar": "No-drama partner who solves real problems and treasures cozy comfort.",
+      "tr": "No-drama partner who solves real problems and treasures cozy comfort."
+    },
+    "why_fits_i18n": {
+      "ru": "Вы цените конкретную помощь, тихую заботу и отсутствие искусственных драм.",
+      "en": "Practical everyday care and calm presence keep trust solid for years.",
+      "es": "Practical everyday care and calm presence keep trust solid for years.",
+      "pt": "Practical everyday care and calm presence keep trust solid for years.",
+      "fr": "Practical everyday care and calm presence keep trust solid for years.",
+      "it": "Practical everyday care and calm presence keep trust solid for years.",
+      "de": "Practical everyday care and calm presence keep trust solid for years.",
+      "ar": "Practical everyday care and calm presence keep trust solid for years.",
+      "tr": "Practical everyday care and calm presence keep trust solid for years."
+    },
+    "why_not_i18n": {
+      "ru": "При сильной тяге к идеям и публичности закрытый бытовой фокус может начать душить.",
+      "en": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small.",
+      "es": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small.",
+      "pt": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small.",
+      "fr": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small.",
+      "it": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small.",
+      "de": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small.",
+      "ar": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small.",
+      "tr": "If you need big social ideas and variety, a quiet home-focused rhythm can feel small."
+    },
+    "weights": {
+      "spark_bias": 0.32,
+      "elements": {
+        "earth": 0.9,
+        "water": 0.4
+      },
+      "modalities": {
+        "fixed": 0.75,
+        "mutable": 0.6
+      },
+      "planet_signs": {
+        "Moon": {
+          "Tau": 0.85,
+          "Vir": 0.8
+        },
+        "Venus": {
+          "Vir": 0.8,
+          "Tau": 0.8
+        }
+      },
+      "houses": {
+        "6": 0.85,
+        "4": 0.75,
+        "2": 0.7
+      },
+      "penalty_elements": {
+        "air": 0.25
+      }
+    }
+  },
+  {
+    "id": "financial_guardian",
+    "subgroup": "builder",
+    "icon_key": "gem",
+    "name_i18n": {
+      "ru": "Финансово зрелый партнёр",
+      "en": "Financially Mature Partner",
+      "es": "Financially Mature Partner",
+      "pt": "Financially Mature Partner",
+      "fr": "Financially Mature Partner",
+      "it": "Financially Mature Partner",
+      "de": "Financially Mature Partner",
+      "ar": "Financially Mature Partner",
+      "tr": "Financially Mature Partner"
+    },
+    "short_hook_i18n": {
+      "ru": "Бережно относится к ресурсам, ценит качество жизни и предсказуемый завтрашний день.",
+      "en": "Stewards resources thoughtfully and values long-term comfort.",
+      "es": "Stewards resources thoughtfully and values long-term comfort.",
+      "pt": "Stewards resources thoughtfully and values long-term comfort.",
+      "fr": "Stewards resources thoughtfully and values long-term comfort.",
+      "it": "Stewards resources thoughtfully and values long-term comfort.",
+      "de": "Stewards resources thoughtfully and values long-term comfort.",
+      "ar": "Stewards resources thoughtfully and values long-term comfort.",
+      "tr": "Stewards resources thoughtfully and values long-term comfort."
+    },
+    "why_fits_i18n": {
+      "ru": "Общая система ценности ресурса снимает один из главных источников ссор в паре.",
+      "en": "Shared realism around money removes a major trigger of long-term conflict.",
+      "es": "Shared realism around money removes a major trigger of long-term conflict.",
+      "pt": "Shared realism around money removes a major trigger of long-term conflict.",
+      "fr": "Shared realism around money removes a major trigger of long-term conflict.",
+      "it": "Shared realism around money removes a major trigger of long-term conflict.",
+      "de": "Shared realism around money removes a major trigger of long-term conflict.",
+      "ar": "Shared realism around money removes a major trigger of long-term conflict.",
+      "tr": "Shared realism around money removes a major trigger of long-term conflict."
+    },
+    "why_not_i18n": {
+      "ru": "Излишняя расчётливость способна глушить романтику и спонтанные жесты.",
+      "en": "Over-calculating every move can dampen spontaneity and romance.",
+      "es": "Over-calculating every move can dampen spontaneity and romance.",
+      "pt": "Over-calculating every move can dampen spontaneity and romance.",
+      "fr": "Over-calculating every move can dampen spontaneity and romance.",
+      "it": "Over-calculating every move can dampen spontaneity and romance.",
+      "de": "Over-calculating every move can dampen spontaneity and romance.",
+      "ar": "Over-calculating every move can dampen spontaneity and romance.",
+      "tr": "Over-calculating every move can dampen spontaneity and romance."
+    },
+    "weights": {
+      "spark_bias": 0.3,
+      "elements": {
+        "earth": 0.95,
+        "air": 0.3
+      },
+      "modalities": {
+        "fixed": 0.85,
+        "cardinal": 0.5
+      },
+      "planet_signs": {
+        "Venus": {
+          "Tau": 0.9,
+          "Cap": 0.8
+        },
+        "Jupiter": {
+          "Tau": 0.75,
+          "Cap": 0.7
+        }
+      },
+      "houses": {
+        "2": 0.9,
+        "8": 0.7,
+        "7": 0.6
+      },
+      "penalty_elements": {
+        "fire": 0.35
+      }
+    }
+  },
+  {
+    "id": "charismatic_leader",
+    "subgroup": "spark",
+    "icon_key": "flame",
+    "name_i18n": {
+      "ru": "Яркий лидер с харизмой",
+      "en": "Charismatic Leader",
+      "es": "Charismatic Leader",
+      "pt": "Charismatic Leader",
+      "fr": "Charismatic Leader",
+      "it": "Charismatic Leader",
+      "de": "Charismatic Leader",
+      "ar": "Charismatic Leader",
+      "tr": "Charismatic Leader"
+    },
+    "short_hook_i18n": {
+      "ru": "Заметный, щедрый на эмоции человек, с которым жизнь ощущается как событие.",
+      "en": "Magnetic, generous partner who makes life feel vibrant and bold.",
+      "es": "Magnetic, generous partner who makes life feel vibrant and bold.",
+      "pt": "Magnetic, generous partner who makes life feel vibrant and bold.",
+      "fr": "Magnetic, generous partner who makes life feel vibrant and bold.",
+      "it": "Magnetic, generous partner who makes life feel vibrant and bold.",
+      "de": "Magnetic, generous partner who makes life feel vibrant and bold.",
+      "ar": "Magnetic, generous partner who makes life feel vibrant and bold.",
+      "tr": "Magnetic, generous partner who makes life feel vibrant and bold."
+    },
+    "why_fits_i18n": {
+      "ru": "Огонь карты откликается на смелость, яркую подачу и взаимное восхищение.",
+      "en": "Your energy lights up around confidence, warmth, and visible passion.",
+      "es": "Your energy lights up around confidence, warmth, and visible passion.",
+      "pt": "Your energy lights up around confidence, warmth, and visible passion.",
+      "fr": "Your energy lights up around confidence, warmth, and visible passion.",
+      "it": "Your energy lights up around confidence, warmth, and visible passion.",
+      "de": "Your energy lights up around confidence, warmth, and visible passion.",
+      "ar": "Your energy lights up around confidence, warmth, and visible passion.",
+      "tr": "Your energy lights up around confidence, warmth, and visible passion."
+    },
+    "why_not_i18n": {
+      "ru": "Двум сильным лидерам бывает тесно без договорённостей, кто сегодня уступает сцену.",
+      "en": "Two dominant personalities clash easily without sharing the spotlight.",
+      "es": "Two dominant personalities clash easily without sharing the spotlight.",
+      "pt": "Two dominant personalities clash easily without sharing the spotlight.",
+      "fr": "Two dominant personalities clash easily without sharing the spotlight.",
+      "it": "Two dominant personalities clash easily without sharing the spotlight.",
+      "de": "Two dominant personalities clash easily without sharing the spotlight.",
+      "ar": "Two dominant personalities clash easily without sharing the spotlight.",
+      "tr": "Two dominant personalities clash easily without sharing the spotlight."
+    },
+    "weights": {
+      "spark_bias": 0.78,
+      "elements": {
+        "fire": 0.95,
+        "air": 0.4
+      },
+      "modalities": {
+        "cardinal": 0.85,
+        "fixed": 0.65
+      },
+      "planet_signs": {
+        "Sun": {
+          "Leo": 0.9,
+          "Ari": 0.85
+        },
+        "Venus": {
+          "Leo": 0.85,
+          "Ari": 0.8
+        }
+      },
+      "houses": {
+        "5": 0.9,
+        "1": 0.75,
+        "10": 0.6
+      },
+      "penalty_elements": {
+        "earth": 0.35
+      }
+    }
+  },
+  {
+    "id": "spontaneous_adventurer",
+    "subgroup": "spark",
+    "icon_key": "compass",
+    "name_i18n": {
+      "ru": "Искатель приключений и свободы",
+      "en": "Free-Spirited Adventurer",
+      "es": "Free-Spirited Adventurer",
+      "pt": "Free-Spirited Adventurer",
+      "fr": "Free-Spirited Adventurer",
+      "it": "Free-Spirited Adventurer",
+      "de": "Free-Spirited Adventurer",
+      "ar": "Free-Spirited Adventurer",
+      "tr": "Free-Spirited Adventurer"
+    },
+    "short_hook_i18n": {
+      "ru": "С ним хочется улетать на выходные, пробовать новое и не киснуть в рутине.",
+      "en": "Ready for spontaneous trips, new horizons, and playful energy.",
+      "es": "Ready for spontaneous trips, new horizons, and playful energy.",
+      "pt": "Ready for spontaneous trips, new horizons, and playful energy.",
+      "fr": "Ready for spontaneous trips, new horizons, and playful energy.",
+      "it": "Ready for spontaneous trips, new horizons, and playful energy.",
+      "de": "Ready for spontaneous trips, new horizons, and playful energy.",
+      "ar": "Ready for spontaneous trips, new horizons, and playful energy.",
+      "tr": "Ready for spontaneous trips, new horizons, and playful energy."
+    },
+    "why_fits_i18n": {
+      "ru": "Взаимный драйв к движению и открытиям держит в паре живую искру годами.",
+      "en": "Shared appetite for novelty and freedom keeps chemistry alive.",
+      "es": "Shared appetite for novelty and freedom keeps chemistry alive.",
+      "pt": "Shared appetite for novelty and freedom keeps chemistry alive.",
+      "fr": "Shared appetite for novelty and freedom keeps chemistry alive.",
+      "it": "Shared appetite for novelty and freedom keeps chemistry alive.",
+      "de": "Shared appetite for novelty and freedom keeps chemistry alive.",
+      "ar": "Shared appetite for novelty and freedom keeps chemistry alive.",
+      "tr": "Shared appetite for novelty and freedom keeps chemistry alive."
+    },
+    "why_not_i18n": {
+      "ru": "Нежелание планировать и брать обязательства быстро выматывает при запросе на стабильный быт.",
+      "en": "Dodging plans and routine becomes exhausting when you need reliability.",
+      "es": "Dodging plans and routine becomes exhausting when you need reliability.",
+      "pt": "Dodging plans and routine becomes exhausting when you need reliability.",
+      "fr": "Dodging plans and routine becomes exhausting when you need reliability.",
+      "it": "Dodging plans and routine becomes exhausting when you need reliability.",
+      "de": "Dodging plans and routine becomes exhausting when you need reliability.",
+      "ar": "Dodging plans and routine becomes exhausting when you need reliability.",
+      "tr": "Dodging plans and routine becomes exhausting when you need reliability."
+    },
+    "weights": {
+      "spark_bias": 0.8,
+      "elements": {
+        "fire": 0.85,
+        "air": 0.7
+      },
+      "modalities": {
+        "mutable": 0.85,
+        "cardinal": 0.55
+      },
+      "planet_signs": {
+        "Venus": {
+          "Sag": 0.9,
+          "Ari": 0.75
+        },
+        "Jupiter": {
+          "Sag": 0.85,
+          "Gem": 0.65
+        }
+      },
+      "houses": {
+        "9": 0.9,
+        "5": 0.75,
+        "3": 0.65
+      },
+      "penalty_elements": {
+        "earth": 0.45
+      }
+    }
+  },
+  {
+    "id": "magnetic_rebel",
+    "subgroup": "spark",
+    "icon_key": "zap",
+    "name_i18n": {
+      "ru": "Бунтарь с сильным магнетизмом",
+      "en": "Magnetic Rebel",
+      "es": "Magnetic Rebel",
+      "pt": "Magnetic Rebel",
+      "fr": "Magnetic Rebel",
+      "it": "Magnetic Rebel",
+      "de": "Magnetic Rebel",
+      "ar": "Magnetic Rebel",
+      "tr": "Magnetic Rebel"
+    },
+    "short_hook_i18n": {
+      "ru": "Необычный, острый на язык партнёр, который ломает шаблоны и будит адреналин.",
+      "en": "Unconventional, edgy partner who breaks molds and spikes chemistry.",
+      "es": "Unconventional, edgy partner who breaks molds and spikes chemistry.",
+      "pt": "Unconventional, edgy partner who breaks molds and spikes chemistry.",
+      "fr": "Unconventional, edgy partner who breaks molds and spikes chemistry.",
+      "it": "Unconventional, edgy partner who breaks molds and spikes chemistry.",
+      "de": "Unconventional, edgy partner who breaks molds and spikes chemistry.",
+      "ar": "Unconventional, edgy partner who breaks molds and spikes chemistry.",
+      "tr": "Unconventional, edgy partner who breaks molds and spikes chemistry."
+    },
+    "why_fits_i18n": {
+      "ru": "Высокий накал притяжения быстро выдёргивает из спячки и даёт ощущение настоящей жизни.",
+      "en": "Raw chemistry and originality immediately awaken deep excitement.",
+      "es": "Raw chemistry and originality immediately awaken deep excitement.",
+      "pt": "Raw chemistry and originality immediately awaken deep excitement.",
+      "fr": "Raw chemistry and originality immediately awaken deep excitement.",
+      "it": "Raw chemistry and originality immediately awaken deep excitement.",
+      "de": "Raw chemistry and originality immediately awaken deep excitement.",
+      "ar": "Raw chemistry and originality immediately awaken deep excitement.",
+      "tr": "Raw chemistry and originality immediately awaken deep excitement."
+    },
+    "why_not_i18n": {
+      "ru": "Высокий риск эмоциональных качелей: ярко на старте, но нестабильно в буднях.",
+      "en": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day.",
+      "es": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day.",
+      "pt": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day.",
+      "fr": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day.",
+      "it": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day.",
+      "de": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day.",
+      "ar": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day.",
+      "tr": "High risk of rollercoaster dynamics — thrilling early, draining day-to-day."
+    },
+    "weights": {
+      "spark_bias": 0.86,
+      "elements": {
+        "fire": 0.7,
+        "air": 0.65,
+        "water": 0.4
+      },
+      "modalities": {
+        "fixed": 0.75,
+        "mutable": 0.5
+      },
+      "planet_signs": {
+        "Mars": {
+          "Sco": 0.9,
+          "Ari": 0.8,
+          "Aqu": 0.7
+        },
+        "Venus": {
+          "Sco": 0.85,
+          "Aqu": 0.7
+        }
+      },
+      "houses": {
+        "8": 0.85,
+        "5": 0.8,
+        "11": 0.65
+      },
+      "penalty_elements": {
+        "earth": 0.5
+      }
+    }
+  },
+  {
+    "id": "playful_optimist",
+    "subgroup": "spark",
+    "icon_key": "sun",
+    "name_i18n": {
+      "ru": "Лёгкий оптимист с юмором",
+      "en": "Playful Optimist",
+      "es": "Playful Optimist",
+      "pt": "Playful Optimist",
+      "fr": "Playful Optimist",
+      "it": "Playful Optimist",
+      "de": "Playful Optimist",
+      "ar": "Playful Optimist",
+      "tr": "Playful Optimist"
+    },
+    "short_hook_i18n": {
+      "ru": "Смешит в тяжёлый день, поддерживает начинания и заряжает верой в себя.",
+      "en": "Lifts heavy moods with humor, encouragement, and sunny warmth.",
+      "es": "Lifts heavy moods with humor, encouragement, and sunny warmth.",
+      "pt": "Lifts heavy moods with humor, encouragement, and sunny warmth.",
+      "fr": "Lifts heavy moods with humor, encouragement, and sunny warmth.",
+      "it": "Lifts heavy moods with humor, encouragement, and sunny warmth.",
+      "de": "Lifts heavy moods with humor, encouragement, and sunny warmth.",
+      "ar": "Lifts heavy moods with humor, encouragement, and sunny warmth.",
+      "tr": "Lifts heavy moods with humor, encouragement, and sunny warmth."
+    },
+    "why_fits_i18n": {
+      "ru": "Лёгкость в общении быстро превращает свидания в живое удовольствие без давления.",
+      "en": "Warm optimism makes bonding effortless and emotionally refreshing.",
+      "es": "Warm optimism makes bonding effortless and emotionally refreshing.",
+      "pt": "Warm optimism makes bonding effortless and emotionally refreshing.",
+      "fr": "Warm optimism makes bonding effortless and emotionally refreshing.",
+      "it": "Warm optimism makes bonding effortless and emotionally refreshing.",
+      "de": "Warm optimism makes bonding effortless and emotionally refreshing.",
+      "ar": "Warm optimism makes bonding effortless and emotionally refreshing.",
+      "tr": "Warm optimism makes bonding effortless and emotionally refreshing."
+    },
+    "why_not_i18n": {
+      "ru": "Привычка отшучиваться от серьёзных тем может мешать решать глубокие конфликты.",
+      "en": "Joking past serious issues can delay honest conflict resolution.",
+      "es": "Joking past serious issues can delay honest conflict resolution.",
+      "pt": "Joking past serious issues can delay honest conflict resolution.",
+      "fr": "Joking past serious issues can delay honest conflict resolution.",
+      "it": "Joking past serious issues can delay honest conflict resolution.",
+      "de": "Joking past serious issues can delay honest conflict resolution.",
+      "ar": "Joking past serious issues can delay honest conflict resolution.",
+      "tr": "Joking past serious issues can delay honest conflict resolution."
+    },
+    "weights": {
+      "spark_bias": 0.7,
+      "elements": {
+        "fire": 0.85,
+        "air": 0.65
+      },
+      "modalities": {
+        "mutable": 0.75,
+        "fixed": 0.5
+      },
+      "planet_signs": {
+        "Sun": {
+          "Sag": 0.85,
+          "Leo": 0.8
+        },
+        "Moon": {
+          "Leo": 0.75,
+          "Sag": 0.8
+        }
+      },
+      "houses": {
+        "5": 0.9,
+        "11": 0.7,
+        "9": 0.65
+      },
+      "penalty_elements": {
+        "water": 0.25
+      }
+    }
+  },
+  {
+    "id": "witty_conversationalist",
+    "subgroup": "mind",
+    "icon_key": "message-circle",
+    "name_i18n": {
+      "ru": "Умный собеседник и эрудит",
+      "en": "Witty Conversationalist",
+      "es": "Witty Conversationalist",
+      "pt": "Witty Conversationalist",
+      "fr": "Witty Conversationalist",
+      "it": "Witty Conversationalist",
+      "de": "Witty Conversationalist",
+      "ar": "Witty Conversationalist",
+      "tr": "Witty Conversationalist"
+    },
+    "short_hook_i18n": {
+      "ru": "С ним можно говорить до утра обо всём — и чувствовать, что тебя понимают с полуслова.",
+      "en": "Endless engaging conversation, curiosity, and quick shared humor.",
+      "es": "Endless engaging conversation, curiosity, and quick shared humor.",
+      "pt": "Endless engaging conversation, curiosity, and quick shared humor.",
+      "fr": "Endless engaging conversation, curiosity, and quick shared humor.",
+      "it": "Endless engaging conversation, curiosity, and quick shared humor.",
+      "de": "Endless engaging conversation, curiosity, and quick shared humor.",
+      "ar": "Endless engaging conversation, curiosity, and quick shared humor.",
+      "tr": "Endless engaging conversation, curiosity, and quick shared humor."
+    },
+    "why_fits_i18n": {
+      "ru": "Ментальный резонанс для вас главный афродизиак и основа крепкой дружбы внутри пары.",
+      "en": "Mental chemistry is your strongest spark and sustains deep friendship.",
+      "es": "Mental chemistry is your strongest spark and sustains deep friendship.",
+      "pt": "Mental chemistry is your strongest spark and sustains deep friendship.",
+      "fr": "Mental chemistry is your strongest spark and sustains deep friendship.",
+      "it": "Mental chemistry is your strongest spark and sustains deep friendship.",
+      "de": "Mental chemistry is your strongest spark and sustains deep friendship.",
+      "ar": "Mental chemistry is your strongest spark and sustains deep friendship.",
+      "tr": "Mental chemistry is your strongest spark and sustains deep friendship."
+    },
+    "why_not_i18n": {
+      "ru": "Иногда отношения застревают в переписках и обсуждениях вместо живого тепла.",
+      "en": "Relationships can stay stuck in talk and ideas instead of tangible warmth.",
+      "es": "Relationships can stay stuck in talk and ideas instead of tangible warmth.",
+      "pt": "Relationships can stay stuck in talk and ideas instead of tangible warmth.",
+      "fr": "Relationships can stay stuck in talk and ideas instead of tangible warmth.",
+      "it": "Relationships can stay stuck in talk and ideas instead of tangible warmth.",
+      "de": "Relationships can stay stuck in talk and ideas instead of tangible warmth.",
+      "ar": "Relationships can stay stuck in talk and ideas instead of tangible warmth.",
+      "tr": "Relationships can stay stuck in talk and ideas instead of tangible warmth."
+    },
+    "weights": {
+      "spark_bias": 0.62,
+      "elements": {
+        "air": 0.95,
+        "fire": 0.4
+      },
+      "modalities": {
+        "mutable": 0.9,
+        "cardinal": 0.45
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Gem": 0.9,
+          "Aqu": 0.85,
+          "Lib": 0.8
+        },
+        "Venus": {
+          "Gem": 0.9,
+          "Lib": 0.75
+        }
+      },
+      "houses": {
+        "3": 0.9,
+        "11": 0.75,
+        "7": 0.65
+      },
+      "penalty_elements": {
+        "water": 0.3
+      }
+    }
+  },
+  {
+    "id": "tech_visionary",
+    "subgroup": "mind",
+    "icon_key": "cpu",
+    "name_i18n": {
+      "ru": "ИТ-визионер и новатор",
+      "en": "Tech Visionary",
+      "es": "Tech Visionary",
+      "pt": "Tech Visionary",
+      "fr": "Tech Visionary",
+      "it": "Tech Visionary",
+      "de": "Tech Visionary",
+      "ar": "Tech Visionary",
+      "tr": "Tech Visionary"
+    },
+    "short_hook_i18n": {
+      "ru": "Независимый, любознательный партнёр с нестандартным взглядом на мир и уважением к свободе.",
+      "en": "Independent thinker with original perspective and respect for autonomy.",
+      "es": "Independent thinker with original perspective and respect for autonomy.",
+      "pt": "Independent thinker with original perspective and respect for autonomy.",
+      "fr": "Independent thinker with original perspective and respect for autonomy.",
+      "it": "Independent thinker with original perspective and respect for autonomy.",
+      "de": "Independent thinker with original perspective and respect for autonomy.",
+      "ar": "Independent thinker with original perspective and respect for autonomy.",
+      "tr": "Independent thinker with original perspective and respect for autonomy."
+    },
+    "why_fits_i18n": {
+      "ru": "Одинаково ценится личное пространство, развитие и партнёрство без контроля.",
+      "en": "Mutual autonomy and intellectual curiosity build effortless respect.",
+      "es": "Mutual autonomy and intellectual curiosity build effortless respect.",
+      "pt": "Mutual autonomy and intellectual curiosity build effortless respect.",
+      "fr": "Mutual autonomy and intellectual curiosity build effortless respect.",
+      "it": "Mutual autonomy and intellectual curiosity build effortless respect.",
+      "de": "Mutual autonomy and intellectual curiosity build effortless respect.",
+      "ar": "Mutual autonomy and intellectual curiosity build effortless respect.",
+      "tr": "Mutual autonomy and intellectual curiosity build effortless respect."
+    },
+    "why_not_i18n": {
+      "ru": "Эмоциональная отстранённость может ранить, если вам нужны тёплые объятия и отклик.",
+      "en": "Emotional detachment feels lonely when you need warm reassurance.",
+      "es": "Emotional detachment feels lonely when you need warm reassurance.",
+      "pt": "Emotional detachment feels lonely when you need warm reassurance.",
+      "fr": "Emotional detachment feels lonely when you need warm reassurance.",
+      "it": "Emotional detachment feels lonely when you need warm reassurance.",
+      "de": "Emotional detachment feels lonely when you need warm reassurance.",
+      "ar": "Emotional detachment feels lonely when you need warm reassurance.",
+      "tr": "Emotional detachment feels lonely when you need warm reassurance."
+    },
+    "weights": {
+      "spark_bias": 0.58,
+      "elements": {
+        "air": 0.9,
+        "earth": 0.45
+      },
+      "modalities": {
+        "fixed": 0.8,
+        "cardinal": 0.5
+      },
+      "planet_signs": {
+        "Uranus": {
+          "Aqu": 0.9
+        },
+        "Venus": {
+          "Aqu": 0.9,
+          "Gem": 0.7
+        },
+        "Mercury": {
+          "Aqu": 0.85,
+          "Vir": 0.7
+        }
+      },
+      "houses": {
+        "11": 0.9,
+        "10": 0.7,
+        "3": 0.6
+      },
+      "penalty_elements": {
+        "water": 0.45
+      }
+    }
+  },
+  {
+    "id": "cultured_diplomat",
+    "subgroup": "mind",
+    "icon_key": "scale",
+    "name_i18n": {
+      "ru": "Тактичный дипломат и эстет",
+      "en": "Tactful Diplomat",
+      "es": "Tactful Diplomat",
+      "pt": "Tactful Diplomat",
+      "fr": "Tactful Diplomat",
+      "it": "Tactful Diplomat",
+      "de": "Tactful Diplomat",
+      "ar": "Tactful Diplomat",
+      "tr": "Tactful Diplomat"
+    },
+    "short_hook_i18n": {
+      "ru": "Умеет слышать, красиво ухаживать и договариваться без крика и унижений.",
+      "en": "Graceful, fair communicator who resolves tension without shouting.",
+      "es": "Graceful, fair communicator who resolves tension without shouting.",
+      "pt": "Graceful, fair communicator who resolves tension without shouting.",
+      "fr": "Graceful, fair communicator who resolves tension without shouting.",
+      "it": "Graceful, fair communicator who resolves tension without shouting.",
+      "de": "Graceful, fair communicator who resolves tension without shouting.",
+      "ar": "Graceful, fair communicator who resolves tension without shouting.",
+      "tr": "Graceful, fair communicator who resolves tension without shouting."
+    },
+    "why_fits_i18n": {
+      "ru": "Союз строится на равенстве, эстетике и взаимном уважении к границам.",
+      "en": "Fairness, refinement, and calm negotiation anchor lasting harmony.",
+      "es": "Fairness, refinement, and calm negotiation anchor lasting harmony.",
+      "pt": "Fairness, refinement, and calm negotiation anchor lasting harmony.",
+      "fr": "Fairness, refinement, and calm negotiation anchor lasting harmony.",
+      "it": "Fairness, refinement, and calm negotiation anchor lasting harmony.",
+      "de": "Fairness, refinement, and calm negotiation anchor lasting harmony.",
+      "ar": "Fairness, refinement, and calm negotiation anchor lasting harmony.",
+      "tr": "Fairness, refinement, and calm negotiation anchor lasting harmony."
+    },
+    "why_not_i18n": {
+      "ru": "Уход от острых углов ради мира иногда копит скрытое недовольство.",
+      "en": "Avoiding blunt truths to keep peace can quietly pile up resentment.",
+      "es": "Avoiding blunt truths to keep peace can quietly pile up resentment.",
+      "pt": "Avoiding blunt truths to keep peace can quietly pile up resentment.",
+      "fr": "Avoiding blunt truths to keep peace can quietly pile up resentment.",
+      "it": "Avoiding blunt truths to keep peace can quietly pile up resentment.",
+      "de": "Avoiding blunt truths to keep peace can quietly pile up resentment.",
+      "ar": "Avoiding blunt truths to keep peace can quietly pile up resentment.",
+      "tr": "Avoiding blunt truths to keep peace can quietly pile up resentment."
+    },
+    "weights": {
+      "spark_bias": 0.5,
+      "elements": {
+        "air": 0.9,
+        "earth": 0.4
+      },
+      "modalities": {
+        "cardinal": 0.85,
+        "mutable": 0.5
+      },
+      "planet_signs": {
+        "Venus": {
+          "Lib": 0.95,
+          "Tau": 0.7
+        },
+        "Moon": {
+          "Lib": 0.85,
+          "Gem": 0.65
+        }
+      },
+      "houses": {
+        "7": 0.95,
+        "9": 0.65,
+        "3": 0.6
+      },
+      "penalty_elements": {
+        "fire": 0.25
+      }
+    }
+  },
+  {
+    "id": "deep_researcher",
+    "subgroup": "mind",
+    "icon_key": "book-open",
+    "name_i18n": {
+      "ru": "Мыслитель и исследователь",
+      "en": "Deep Thinker & Researcher",
+      "es": "Deep Thinker & Researcher",
+      "pt": "Deep Thinker & Researcher",
+      "fr": "Deep Thinker & Researcher",
+      "it": "Deep Thinker & Researcher",
+      "de": "Deep Thinker & Researcher",
+      "ar": "Deep Thinker & Researcher",
+      "tr": "Deep Thinker & Researcher"
+    },
+    "short_hook_i18n": {
+      "ru": "Человек с глубиной, иронией и живым интересом к смыслу вещей, а не к поверхностному шуму.",
+      "en": "Reflective mind drawn to depth, nuance, and meaningful inquiry.",
+      "es": "Reflective mind drawn to depth, nuance, and meaningful inquiry.",
+      "pt": "Reflective mind drawn to depth, nuance, and meaningful inquiry.",
+      "fr": "Reflective mind drawn to depth, nuance, and meaningful inquiry.",
+      "it": "Reflective mind drawn to depth, nuance, and meaningful inquiry.",
+      "de": "Reflective mind drawn to depth, nuance, and meaningful inquiry.",
+      "ar": "Reflective mind drawn to depth, nuance, and meaningful inquiry.",
+      "tr": "Reflective mind drawn to depth, nuance, and meaningful inquiry."
+    },
+    "why_fits_i18n": {
+      "ru": "Вам интересен партнёр, рядом с которым можно думать вслух и расти интеллектуально.",
+      "en": "Thoughtful curiosity turns everyday talks into genuine intimacy.",
+      "es": "Thoughtful curiosity turns everyday talks into genuine intimacy.",
+      "pt": "Thoughtful curiosity turns everyday talks into genuine intimacy.",
+      "fr": "Thoughtful curiosity turns everyday talks into genuine intimacy.",
+      "it": "Thoughtful curiosity turns everyday talks into genuine intimacy.",
+      "de": "Thoughtful curiosity turns everyday talks into genuine intimacy.",
+      "ar": "Thoughtful curiosity turns everyday talks into genuine intimacy.",
+      "tr": "Thoughtful curiosity turns everyday talks into genuine intimacy."
+    },
+    "why_not_i18n": {
+      "ru": "Склонность анализировать чувства вместо того, чтобы проживать их, иногда охлаждает близость.",
+      "en": "Over-analyzing emotions can cool down spontaneous affection.",
+      "es": "Over-analyzing emotions can cool down spontaneous affection.",
+      "pt": "Over-analyzing emotions can cool down spontaneous affection.",
+      "fr": "Over-analyzing emotions can cool down spontaneous affection.",
+      "it": "Over-analyzing emotions can cool down spontaneous affection.",
+      "de": "Over-analyzing emotions can cool down spontaneous affection.",
+      "ar": "Over-analyzing emotions can cool down spontaneous affection.",
+      "tr": "Over-analyzing emotions can cool down spontaneous affection."
+    },
+    "weights": {
+      "spark_bias": 0.4,
+      "elements": {
+        "air": 0.65,
+        "water": 0.65,
+        "earth": 0.45
+      },
+      "modalities": {
+        "mutable": 0.7,
+        "fixed": 0.7
+      },
+      "planet_signs": {
+        "Mercury": {
+          "Sco": 0.85,
+          "Vir": 0.85,
+          "Cap": 0.75
+        },
+        "Moon": {
+          "Sco": 0.75,
+          "Vir": 0.7
+        }
+      },
+      "houses": {
+        "9": 0.85,
+        "8": 0.8,
+        "12": 0.65
+      },
+      "penalty_elements": {
+        "fire": 0.35
+      }
+    }
+  },
+  {
+    "id": "warm_caretaker",
+    "subgroup": "care",
+    "icon_key": "heart",
+    "name_i18n": {
+      "ru": "Тёплый и заботливый хранитель",
+      "en": "Warm Nurturer",
+      "es": "Warm Nurturer",
+      "pt": "Warm Nurturer",
+      "fr": "Warm Nurturer",
+      "it": "Warm Nurturer",
+      "de": "Warm Nurturer",
+      "ar": "Warm Nurturer",
+      "tr": "Warm Nurturer"
+    },
+    "short_hook_i18n": {
+      "ru": "Рядом с ним хочется выдохнуть, быть собой и строить настоящий дом.",
+      "en": "Creates emotional safety, gentle care, and a genuine sense of home.",
+      "es": "Creates emotional safety, gentle care, and a genuine sense of home.",
+      "pt": "Creates emotional safety, gentle care, and a genuine sense of home.",
+      "fr": "Creates emotional safety, gentle care, and a genuine sense of home.",
+      "it": "Creates emotional safety, gentle care, and a genuine sense of home.",
+      "de": "Creates emotional safety, gentle care, and a genuine sense of home.",
+      "ar": "Creates emotional safety, gentle care, and a genuine sense of home.",
+      "tr": "Creates emotional safety, gentle care, and a genuine sense of home."
+    },
+    "why_fits_i18n": {
+      "ru": "Глубокая забота и чуткость попадают точно в потребность в безопасной привязанности.",
+      "en": "Tender attentiveness directly nourishes your need for emotional safety.",
+      "es": "Tender attentiveness directly nourishes your need for emotional safety.",
+      "pt": "Tender attentiveness directly nourishes your need for emotional safety.",
+      "fr": "Tender attentiveness directly nourishes your need for emotional safety.",
+      "it": "Tender attentiveness directly nourishes your need for emotional safety.",
+      "de": "Tender attentiveness directly nourishes your need for emotional safety.",
+      "ar": "Tender attentiveness directly nourishes your need for emotional safety.",
+      "tr": "Tender attentiveness directly nourishes your need for emotional safety."
+    },
+    "why_not_i18n": {
+      "ru": "При дефиците личных границ забота может незаметно превратиться в гиперопеку.",
+      "en": "Without firm boundaries, caring can drift into over-protectiveness.",
+      "es": "Without firm boundaries, caring can drift into over-protectiveness.",
+      "pt": "Without firm boundaries, caring can drift into over-protectiveness.",
+      "fr": "Without firm boundaries, caring can drift into over-protectiveness.",
+      "it": "Without firm boundaries, caring can drift into over-protectiveness.",
+      "de": "Without firm boundaries, caring can drift into over-protectiveness.",
+      "ar": "Without firm boundaries, caring can drift into over-protectiveness.",
+      "tr": "Without firm boundaries, caring can drift into over-protectiveness."
+    },
+    "weights": {
+      "spark_bias": 0.26,
+      "elements": {
+        "water": 0.95,
+        "earth": 0.45
+      },
+      "modalities": {
+        "cardinal": 0.7,
+        "fixed": 0.65
+      },
+      "planet_signs": {
+        "Moon": {
+          "Can": 0.95,
+          "Tau": 0.85,
+          "Pis": 0.8
+        },
+        "Venus": {
+          "Can": 0.9,
+          "Pis": 0.8
+        }
+      },
+      "houses": {
+        "4": 0.95,
+        "7": 0.75,
+        "6": 0.6
+      },
+      "penalty_elements": {
+        "air": 0.35
+      }
+    }
+  },
+  {
+    "id": "soulful_empath",
+    "subgroup": "care",
+    "icon_key": "waves",
+    "name_i18n": {
+      "ru": "Тонкий эмпат и романтик",
+      "en": "Soulful Empath",
+      "es": "Soulful Empath",
+      "pt": "Soulful Empath",
+      "fr": "Soulful Empath",
+      "it": "Soulful Empath",
+      "de": "Soulful Empath",
+      "ar": "Soulful Empath",
+      "tr": "Soulful Empath"
+    },
+    "short_hook_i18n": {
+      "ru": "Чувствует настроение без слов, бережёт нежность и ценит душевную близость.",
+      "en": "Intuitive, poetic partner who values tenderness and unspoken connection.",
+      "es": "Intuitive, poetic partner who values tenderness and unspoken connection.",
+      "pt": "Intuitive, poetic partner who values tenderness and unspoken connection.",
+      "fr": "Intuitive, poetic partner who values tenderness and unspoken connection.",
+      "it": "Intuitive, poetic partner who values tenderness and unspoken connection.",
+      "de": "Intuitive, poetic partner who values tenderness and unspoken connection.",
+      "ar": "Intuitive, poetic partner who values tenderness and unspoken connection.",
+      "tr": "Intuitive, poetic partner who values tenderness and unspoken connection."
+    },
+    "why_fits_i18n": {
+      "ru": "Глубокий эмоциональный отклик создаёт редкое ощущение «меня действительно видят».",
+      "en": "Subtle empathy creates a rare sense of being truly felt and understood.",
+      "es": "Subtle empathy creates a rare sense of being truly felt and understood.",
+      "pt": "Subtle empathy creates a rare sense of being truly felt and understood.",
+      "fr": "Subtle empathy creates a rare sense of being truly felt and understood.",
+      "it": "Subtle empathy creates a rare sense of being truly felt and understood.",
+      "de": "Subtle empathy creates a rare sense of being truly felt and understood.",
+      "ar": "Subtle empathy creates a rare sense of being truly felt and understood.",
+      "tr": "Subtle empathy creates a rare sense of being truly felt and understood."
+    },
+    "why_not_i18n": {
+      "ru": "Ожидание «идеальной сказки» сталкивается с реальным бытом и счетами.",
+      "en": "Idealistic expectations can collide with everyday practical logistics.",
+      "es": "Idealistic expectations can collide with everyday practical logistics.",
+      "pt": "Idealistic expectations can collide with everyday practical logistics.",
+      "fr": "Idealistic expectations can collide with everyday practical logistics.",
+      "it": "Idealistic expectations can collide with everyday practical logistics.",
+      "de": "Idealistic expectations can collide with everyday practical logistics.",
+      "ar": "Idealistic expectations can collide with everyday practical logistics.",
+      "tr": "Idealistic expectations can collide with everyday practical logistics."
+    },
+    "weights": {
+      "spark_bias": 0.44,
+      "elements": {
+        "water": 0.95,
+        "air": 0.3
+      },
+      "modalities": {
+        "mutable": 0.85,
+        "fixed": 0.5
+      },
+      "planet_signs": {
+        "Moon": {
+          "Pis": 0.9,
+          "Can": 0.85
+        },
+        "Neptune": {
+          "Pis": 0.85
+        }
+      },
+      "houses": {
+        "12": 0.85,
+        "4": 0.75,
+        "7": 0.65
+      },
+      "penalty_elements": {
+        "earth": 0.4
+      }
+    }
+  },
+  {
+    "id": "devoted_partner",
+    "subgroup": "care",
+    "icon_key": "infinity",
+    "name_i18n": {
+      "ru": "Верный союзник на всю жизнь",
+      "en": "Loyal Lifelong Ally",
+      "es": "Loyal Lifelong Ally",
+      "pt": "Loyal Lifelong Ally",
+      "fr": "Loyal Lifelong Ally",
+      "it": "Loyal Lifelong Ally",
+      "de": "Loyal Lifelong Ally",
+      "ar": "Loyal Lifelong Ally",
+      "tr": "Loyal Lifelong Ally"
+    },
+    "short_hook_i18n": {
+      "ru": "Не разменивается на мимолётное и выбирает партнёра всерьёз и надолго.",
+      "en": "Commits deeply and stands by your side through both calm and storms.",
+      "es": "Commits deeply and stands by your side through both calm and storms.",
+      "pt": "Commits deeply and stands by your side through both calm and storms.",
+      "fr": "Commits deeply and stands by your side through both calm and storms.",
+      "it": "Commits deeply and stands by your side through both calm and storms.",
+      "de": "Commits deeply and stands by your side through both calm and storms.",
+      "ar": "Commits deeply and stands by your side through both calm and storms.",
+      "tr": "Commits deeply and stands by your side through both calm and storms."
+    },
+    "why_fits_i18n": {
+      "ru": "Устойчивость привязанности даёт тот самый фундамент, на котором можно строить семью.",
+      "en": "Unshakable loyalty builds the trust needed for a lifelong partnership.",
+      "es": "Unshakable loyalty builds the trust needed for a lifelong partnership.",
+      "pt": "Unshakable loyalty builds the trust needed for a lifelong partnership.",
+      "fr": "Unshakable loyalty builds the trust needed for a lifelong partnership.",
+      "it": "Unshakable loyalty builds the trust needed for a lifelong partnership.",
+      "de": "Unshakable loyalty builds the trust needed for a lifelong partnership.",
+      "ar": "Unshakable loyalty builds the trust needed for a lifelong partnership.",
+      "tr": "Unshakable loyalty builds the trust needed for a lifelong partnership."
+    },
+    "why_not_i18n": {
+      "ru": "Сильная привязанность иногда переходит в ревность и страх перемен.",
+      "en": "Deep attachment can sometimes edge into jealousy or fear of change.",
+      "es": "Deep attachment can sometimes edge into jealousy or fear of change.",
+      "pt": "Deep attachment can sometimes edge into jealousy or fear of change.",
+      "fr": "Deep attachment can sometimes edge into jealousy or fear of change.",
+      "it": "Deep attachment can sometimes edge into jealousy or fear of change.",
+      "de": "Deep attachment can sometimes edge into jealousy or fear of change.",
+      "ar": "Deep attachment can sometimes edge into jealousy or fear of change.",
+      "tr": "Deep attachment can sometimes edge into jealousy or fear of change."
+    },
+    "weights": {
+      "spark_bias": 0.34,
+      "elements": {
+        "water": 0.8,
+        "earth": 0.7
+      },
+      "modalities": {
+        "fixed": 0.9,
+        "cardinal": 0.45
+      },
+      "planet_signs": {
+        "Venus": {
+          "Tau": 0.85,
+          "Sco": 0.85,
+          "Can": 0.8
+        },
+        "Moon": {
+          "Tau": 0.85,
+          "Can": 0.8
+        }
+      },
+      "houses": {
+        "4": 0.85,
+        "7": 0.9,
+        "8": 0.65
+      },
+      "penalty_elements": {
+        "air": 0.35
+      }
+    }
+  },
+  {
+    "id": "healing_mentor",
+    "subgroup": "care",
+    "icon_key": "sparkles",
+    "name_i18n": {
+      "ru": "Поддерживающий наставник",
+      "en": "Supportive Healer",
+      "es": "Supportive Healer",
+      "pt": "Supportive Healer",
+      "fr": "Supportive Healer",
+      "it": "Supportive Healer",
+      "de": "Supportive Healer",
+      "ar": "Supportive Healer",
+      "tr": "Supportive Healer"
+    },
+    "short_hook_i18n": {
+      "ru": "Помогает проживать кризисы спокойно, без давления и обесценивания чувств.",
+      "en": "Steady emotional guide who supports growth without judgment.",
+      "es": "Steady emotional guide who supports growth without judgment.",
+      "pt": "Steady emotional guide who supports growth without judgment.",
+      "fr": "Steady emotional guide who supports growth without judgment.",
+      "it": "Steady emotional guide who supports growth without judgment.",
+      "de": "Steady emotional guide who supports growth without judgment.",
+      "ar": "Steady emotional guide who supports growth without judgment.",
+      "tr": "Steady emotional guide who supports growth without judgment."
+    },
+    "why_fits_i18n": {
+      "ru": "Ощущение принятия без экзаменов позволяет быстрее восстанавливаться рядом с партнёром.",
+      "en": "Non-judgmental warmth helps you decompress and grow at your own pace.",
+      "es": "Non-judgmental warmth helps you decompress and grow at your own pace.",
+      "pt": "Non-judgmental warmth helps you decompress and grow at your own pace.",
+      "fr": "Non-judgmental warmth helps you decompress and grow at your own pace.",
+      "it": "Non-judgmental warmth helps you decompress and grow at your own pace.",
+      "de": "Non-judgmental warmth helps you decompress and grow at your own pace.",
+      "ar": "Non-judgmental warmth helps you decompress and grow at your own pace.",
+      "tr": "Non-judgmental warmth helps you decompress and grow at your own pace."
+    },
+    "why_not_i18n": {
+      "ru": "Опасность уйти в неравную роль «спасатель — подопечный» вместо равного союза.",
+      "en": "Risk of slipping into caretaker-patient imbalance instead of equal love.",
+      "es": "Risk of slipping into caretaker-patient imbalance instead of equal love.",
+      "pt": "Risk of slipping into caretaker-patient imbalance instead of equal love.",
+      "fr": "Risk of slipping into caretaker-patient imbalance instead of equal love.",
+      "it": "Risk of slipping into caretaker-patient imbalance instead of equal love.",
+      "de": "Risk of slipping into caretaker-patient imbalance instead of equal love.",
+      "ar": "Risk of slipping into caretaker-patient imbalance instead of equal love.",
+      "tr": "Risk of slipping into caretaker-patient imbalance instead of equal love."
+    },
+    "weights": {
+      "spark_bias": 0.38,
+      "elements": {
+        "water": 0.75,
+        "earth": 0.65
+      },
+      "modalities": {
+        "mutable": 0.8,
+        "cardinal": 0.5
+      },
+      "planet_signs": {
+        "Moon": {
+          "Vir": 0.8,
+          "Pis": 0.8,
+          "Can": 0.75
+        },
+        "Jupiter": {
+          "Pis": 0.85,
+          "Can": 0.8
+        }
+      },
+      "houses": {
+        "6": 0.8,
+        "12": 0.75,
+        "9": 0.7
+      },
+      "penalty_elements": {
+        "fire": 0.3
+      }
+    }
+  },
+  {
+    "id": "aesthetic_creator",
+    "subgroup": "creative",
+    "icon_key": "palette",
+    "name_i18n": {
+      "ru": "Творческий эстет",
+      "en": "Creative Aesthete",
+      "es": "Creative Aesthete",
+      "pt": "Creative Aesthete",
+      "fr": "Creative Aesthete",
+      "it": "Creative Aesthete",
+      "de": "Creative Aesthete",
+      "ar": "Creative Aesthete",
+      "tr": "Creative Aesthete"
+    },
+    "short_hook_i18n": {
+      "ru": "Тонкий вкус, вдохновение и умение превращать обычные дни в красивые впечатления.",
+      "en": "Refined taste and imagination that turn ordinary days into art.",
+      "es": "Refined taste and imagination that turn ordinary days into art.",
+      "pt": "Refined taste and imagination that turn ordinary days into art.",
+      "fr": "Refined taste and imagination that turn ordinary days into art.",
+      "it": "Refined taste and imagination that turn ordinary days into art.",
+      "de": "Refined taste and imagination that turn ordinary days into art.",
+      "ar": "Refined taste and imagination that turn ordinary days into art.",
+      "tr": "Refined taste and imagination that turn ordinary days into art."
+    },
+    "why_fits_i18n": {
+      "ru": "Чувственность и эстетика создают атмосферу, в которую хочется возвращаться.",
+      "en": "Shared beauty and sensory pleasure keep romance effortlessly alive.",
+      "es": "Shared beauty and sensory pleasure keep romance effortlessly alive.",
+      "pt": "Shared beauty and sensory pleasure keep romance effortlessly alive.",
+      "fr": "Shared beauty and sensory pleasure keep romance effortlessly alive.",
+      "it": "Shared beauty and sensory pleasure keep romance effortlessly alive.",
+      "de": "Shared beauty and sensory pleasure keep romance effortlessly alive.",
+      "ar": "Shared beauty and sensory pleasure keep romance effortlessly alive.",
+      "tr": "Shared beauty and sensory pleasure keep romance effortlessly alive."
+    },
+    "why_not_i18n": {
+      "ru": "Творческие перепады настроения требуют терпения и понятных бытовых договорённостей.",
+      "en": "Creative mood swings need steady practical agreements behind the scenes.",
+      "es": "Creative mood swings need steady practical agreements behind the scenes.",
+      "pt": "Creative mood swings need steady practical agreements behind the scenes.",
+      "fr": "Creative mood swings need steady practical agreements behind the scenes.",
+      "it": "Creative mood swings need steady practical agreements behind the scenes.",
+      "de": "Creative mood swings need steady practical agreements behind the scenes.",
+      "ar": "Creative mood swings need steady practical agreements behind the scenes.",
+      "tr": "Creative mood swings need steady practical agreements behind the scenes."
+    },
+    "weights": {
+      "spark_bias": 0.64,
+      "elements": {
+        "air": 0.7,
+        "water": 0.7
+      },
+      "modalities": {
+        "mutable": 0.75,
+        "fixed": 0.55
+      },
+      "planet_signs": {
+        "Venus": {
+          "Lib": 0.9,
+          "Pis": 0.85,
+          "Tau": 0.85
+        },
+        "Moon": {
+          "Pis": 0.75,
+          "Lib": 0.75
+        }
+      },
+      "houses": {
+        "5": 0.9,
+        "7": 0.7,
+        "12": 0.6
+      },
+      "penalty_elements": {
+        "earth": 0.25
+      }
+    }
+  },
+  {
+    "id": "stage_performer",
+    "subgroup": "creative",
+    "icon_key": "star",
+    "name_i18n": {
+      "ru": "Артистичный вдохновитель",
+      "en": "Expressive Performer",
+      "es": "Expressive Performer",
+      "pt": "Expressive Performer",
+      "fr": "Expressive Performer",
+      "it": "Expressive Performer",
+      "de": "Expressive Performer",
+      "ar": "Expressive Performer",
+      "tr": "Expressive Performer"
+    },
+    "short_hook_i18n": {
+      "ru": "Щедрый на чувства, харизматичный и живой человек с ярким внутренним миром.",
+      "en": "Expressive, charismatic soul who loves boldly and openly.",
+      "es": "Expressive, charismatic soul who loves boldly and openly.",
+      "pt": "Expressive, charismatic soul who loves boldly and openly.",
+      "fr": "Expressive, charismatic soul who loves boldly and openly.",
+      "it": "Expressive, charismatic soul who loves boldly and openly.",
+      "de": "Expressive, charismatic soul who loves boldly and openly.",
+      "ar": "Expressive, charismatic soul who loves boldly and openly.",
+      "tr": "Expressive, charismatic soul who loves boldly and openly."
+    },
+    "why_fits_i18n": {
+      "ru": "Эмоциональная яркость и восхищение взаимно усиливают уверенность и интерес.",
+      "en": "Big-hearted expressiveness creates vivid, unforgettable shared memories.",
+      "es": "Big-hearted expressiveness creates vivid, unforgettable shared memories.",
+      "pt": "Big-hearted expressiveness creates vivid, unforgettable shared memories.",
+      "fr": "Big-hearted expressiveness creates vivid, unforgettable shared memories.",
+      "it": "Big-hearted expressiveness creates vivid, unforgettable shared memories.",
+      "de": "Big-hearted expressiveness creates vivid, unforgettable shared memories.",
+      "ar": "Big-hearted expressiveness creates vivid, unforgettable shared memories.",
+      "tr": "Big-hearted expressiveness creates vivid, unforgettable shared memories."
+    },
+    "why_not_i18n": {
+      "ru": "Конкуренция за внимание или постоянная драматизация быстро истощают.",
+      "en": "Dramatizing every feeling or competing for attention burns out calm love.",
+      "es": "Dramatizing every feeling or competing for attention burns out calm love.",
+      "pt": "Dramatizing every feeling or competing for attention burns out calm love.",
+      "fr": "Dramatizing every feeling or competing for attention burns out calm love.",
+      "it": "Dramatizing every feeling or competing for attention burns out calm love.",
+      "de": "Dramatizing every feeling or competing for attention burns out calm love.",
+      "ar": "Dramatizing every feeling or competing for attention burns out calm love.",
+      "tr": "Dramatizing every feeling or competing for attention burns out calm love."
+    },
+    "weights": {
+      "spark_bias": 0.76,
+      "elements": {
+        "fire": 0.85,
+        "water": 0.5
+      },
+      "modalities": {
+        "fixed": 0.8,
+        "mutable": 0.55
+      },
+      "planet_signs": {
+        "Sun": {
+          "Leo": 0.9,
+          "Pis": 0.7
+        },
+        "Venus": {
+          "Leo": 0.9,
+          "Lib": 0.75
+        }
+      },
+      "houses": {
+        "5": 0.95,
+        "10": 0.7,
+        "1": 0.65
+      },
+      "penalty_elements": {
+        "earth": 0.35
+      }
+    }
+  },
+  {
+    "id": "bohemian_dreamer",
+    "subgroup": "creative",
+    "icon_key": "moon",
+    "name_i18n": {
+      "ru": "Богемный мечтатель",
+      "en": "Bohemian Dreamer",
+      "es": "Bohemian Dreamer",
+      "pt": "Bohemian Dreamer",
+      "fr": "Bohemian Dreamer",
+      "it": "Bohemian Dreamer",
+      "de": "Bohemian Dreamer",
+      "ar": "Bohemian Dreamer",
+      "tr": "Bohemian Dreamer"
+    },
+    "short_hook_i18n": {
+      "ru": "Ищет смыслы, музыку и свободу самовыражения за пределами офисных шаблонов.",
+      "en": "Drawn to music, poetry, and soulful freedom beyond rigid scripts.",
+      "es": "Drawn to music, poetry, and soulful freedom beyond rigid scripts.",
+      "pt": "Drawn to music, poetry, and soulful freedom beyond rigid scripts.",
+      "fr": "Drawn to music, poetry, and soulful freedom beyond rigid scripts.",
+      "it": "Drawn to music, poetry, and soulful freedom beyond rigid scripts.",
+      "de": "Drawn to music, poetry, and soulful freedom beyond rigid scripts.",
+      "ar": "Drawn to music, poetry, and soulful freedom beyond rigid scripts.",
+      "tr": "Drawn to music, poetry, and soulful freedom beyond rigid scripts."
+    },
+    "why_fits_i18n": {
+      "ru": "Даёт редкое ощущение вдохновения и выход из привычных рамок.",
+      "en": "Invites fresh imagination and soulful freedom from routine.",
+      "es": "Invites fresh imagination and soulful freedom from routine.",
+      "pt": "Invites fresh imagination and soulful freedom from routine.",
+      "fr": "Invites fresh imagination and soulful freedom from routine.",
+      "it": "Invites fresh imagination and soulful freedom from routine.",
+      "de": "Invites fresh imagination and soulful freedom from routine.",
+      "ar": "Invites fresh imagination and soulful freedom from routine.",
+      "tr": "Invites fresh imagination and soulful freedom from routine."
+    },
+    "why_not_i18n": {
+      "ru": "В быту часто не хватает собранности, финансовой опоры и чётких обещаний.",
+      "en": "Often lacks follow-through on budgets, schedules, and clear promises.",
+      "es": "Often lacks follow-through on budgets, schedules, and clear promises.",
+      "pt": "Often lacks follow-through on budgets, schedules, and clear promises.",
+      "fr": "Often lacks follow-through on budgets, schedules, and clear promises.",
+      "it": "Often lacks follow-through on budgets, schedules, and clear promises.",
+      "de": "Often lacks follow-through on budgets, schedules, and clear promises.",
+      "ar": "Often lacks follow-through on budgets, schedules, and clear promises.",
+      "tr": "Often lacks follow-through on budgets, schedules, and clear promises."
+    },
+    "weights": {
+      "spark_bias": 0.6,
+      "elements": {
+        "water": 0.85,
+        "air": 0.6
+      },
+      "modalities": {
+        "mutable": 0.9,
+        "fixed": 0.3
+      },
+      "planet_signs": {
+        "Neptune": {
+          "Pis": 0.85
+        },
+        "Venus": {
+          "Pis": 0.9,
+          "Aqu": 0.75
+        }
+      },
+      "houses": {
+        "12": 0.9,
+        "9": 0.75,
+        "5": 0.65
+      },
+      "penalty_elements": {
+        "earth": 0.55
+      }
+    }
+  },
+  {
+    "id": "stylish_curator",
+    "subgroup": "creative",
+    "icon_key": "eye",
+    "name_i18n": {
+      "ru": "Эстет-куратор и ценитель качества",
+      "en": "Refined Curator",
+      "es": "Refined Curator",
+      "pt": "Refined Curator",
+      "fr": "Refined Curator",
+      "it": "Refined Curator",
+      "de": "Refined Curator",
+      "ar": "Refined Curator",
+      "tr": "Refined Curator"
+    },
+    "short_hook_i18n": {
+      "ru": "Внимание к деталям, вкус к хорошей еде, поездкам и спокойному комфорту.",
+      "en": "Loves quality craft, fine spaces, and effortless understated elegance.",
+      "es": "Loves quality craft, fine spaces, and effortless understated elegance.",
+      "pt": "Loves quality craft, fine spaces, and effortless understated elegance.",
+      "fr": "Loves quality craft, fine spaces, and effortless understated elegance.",
+      "it": "Loves quality craft, fine spaces, and effortless understated elegance.",
+      "de": "Loves quality craft, fine spaces, and effortless understated elegance.",
+      "ar": "Loves quality craft, fine spaces, and effortless understated elegance.",
+      "tr": "Loves quality craft, fine spaces, and effortless understated elegance."
+    },
+    "why_fits_i18n": {
+      "ru": "Общие стандарты комфорта и уважение к вкусу создают стильный и тёплый тандем.",
+      "en": "Matching standards of taste and calm comfort make daily life delightful.",
+      "es": "Matching standards of taste and calm comfort make daily life delightful.",
+      "pt": "Matching standards of taste and calm comfort make daily life delightful.",
+      "fr": "Matching standards of taste and calm comfort make daily life delightful.",
+      "it": "Matching standards of taste and calm comfort make daily life delightful.",
+      "de": "Matching standards of taste and calm comfort make daily life delightful.",
+      "ar": "Matching standards of taste and calm comfort make daily life delightful.",
+      "tr": "Matching standards of taste and calm comfort make daily life delightful."
+    },
+    "why_not_i18n": {
+      "ru": "Фокус на внешней картинке иногда мешает замечать живые несовершенства партнёра.",
+      "en": "Prioritizing polish can crowd out messy, real emotional honesty.",
+      "es": "Prioritizing polish can crowd out messy, real emotional honesty.",
+      "pt": "Prioritizing polish can crowd out messy, real emotional honesty.",
+      "fr": "Prioritizing polish can crowd out messy, real emotional honesty.",
+      "it": "Prioritizing polish can crowd out messy, real emotional honesty.",
+      "de": "Prioritizing polish can crowd out messy, real emotional honesty.",
+      "ar": "Prioritizing polish can crowd out messy, real emotional honesty.",
+      "tr": "Prioritizing polish can crowd out messy, real emotional honesty."
+    },
+    "weights": {
+      "spark_bias": 0.52,
+      "elements": {
+        "earth": 0.7,
+        "air": 0.7
+      },
+      "modalities": {
+        "fixed": 0.75,
+        "cardinal": 0.6
+      },
+      "planet_signs": {
+        "Venus": {
+          "Tau": 0.9,
+          "Lib": 0.9
+        },
+        "Sun": {
+          "Lib": 0.8,
+          "Tau": 0.8
+        }
+      },
+      "houses": {
+        "2": 0.75,
+        "7": 0.8,
+        "5": 0.7
+      },
+      "penalty_elements": {
+        "water": 0.2
+      }
+    }
+  },
+  {
+    "id": "intense_transformative",
+    "subgroup": "intensity",
+    "icon_key": "flame",
+    "name_i18n": {
+      "ru": "Глубокий магнит и провокатор роста",
+      "en": "Intense Catalyst",
+      "es": "Intense Catalyst",
+      "pt": "Intense Catalyst",
+      "fr": "Intense Catalyst",
+      "it": "Intense Catalyst",
+      "de": "Intense Catalyst",
+      "ar": "Intense Catalyst",
+      "tr": "Intense Catalyst"
+    },
+    "short_hook_i18n": {
+      "ru": "Проницательный партнёр, от которого не спрятаться за масками — сильная химия и рост.",
+      "en": "Perceptive, all-in partner who brings fierce loyalty and deep growth.",
+      "es": "Perceptive, all-in partner who brings fierce loyalty and deep growth.",
+      "pt": "Perceptive, all-in partner who brings fierce loyalty and deep growth.",
+      "fr": "Perceptive, all-in partner who brings fierce loyalty and deep growth.",
+      "it": "Perceptive, all-in partner who brings fierce loyalty and deep growth.",
+      "de": "Perceptive, all-in partner who brings fierce loyalty and deep growth.",
+      "ar": "Perceptive, all-in partner who brings fierce loyalty and deep growth.",
+      "tr": "Perceptive, all-in partner who brings fierce loyalty and deep growth."
+    },
+    "why_fits_i18n": {
+      "ru": "Плутонианское напряжение создаёт редкую глубину и честность чувств без полумер.",
+      "en": "Deep psychological honesty fuels extraordinary closeness and loyalty.",
+      "es": "Deep psychological honesty fuels extraordinary closeness and loyalty.",
+      "pt": "Deep psychological honesty fuels extraordinary closeness and loyalty.",
+      "fr": "Deep psychological honesty fuels extraordinary closeness and loyalty.",
+      "it": "Deep psychological honesty fuels extraordinary closeness and loyalty.",
+      "de": "Deep psychological honesty fuels extraordinary closeness and loyalty.",
+      "ar": "Deep psychological honesty fuels extraordinary closeness and loyalty.",
+      "tr": "Deep psychological honesty fuels extraordinary closeness and loyalty."
+    },
+    "why_not_i18n": {
+      "ru": "Без зрелых границ превращается в борьбу за власть, ревность и выгорание.",
+      "en": "Without mature boundaries, intensity flips into power struggles and burnout.",
+      "es": "Without mature boundaries, intensity flips into power struggles and burnout.",
+      "pt": "Without mature boundaries, intensity flips into power struggles and burnout.",
+      "fr": "Without mature boundaries, intensity flips into power struggles and burnout.",
+      "it": "Without mature boundaries, intensity flips into power struggles and burnout.",
+      "de": "Without mature boundaries, intensity flips into power struggles and burnout.",
+      "ar": "Without mature boundaries, intensity flips into power struggles and burnout.",
+      "tr": "Without mature boundaries, intensity flips into power struggles and burnout."
+    },
+    "weights": {
+      "spark_bias": 0.84,
+      "elements": {
+        "water": 0.85,
+        "fire": 0.5
+      },
+      "modalities": {
+        "fixed": 0.95,
+        "cardinal": 0.4
+      },
+      "planet_signs": {
+        "Venus": {
+          "Sco": 0.95,
+          "Cap": 0.7
+        },
+        "Mars": {
+          "Sco": 0.95
+        },
+        "Pluto": {
+          "Sco": 0.85
+        }
+      },
+      "houses": {
+        "8": 0.95,
+        "4": 0.65,
+        "12": 0.6
+      },
+      "penalty_elements": {
+        "air": 0.4
+      }
+    }
+  },
+  {
+    "id": "quiet_stoic",
+    "subgroup": "intensity",
+    "icon_key": "mountain",
+    "name_i18n": {
+      "ru": "Сдержанный стоик со стальным стержнем",
+      "en": "Quiet Stoic",
+      "es": "Quiet Stoic",
+      "pt": "Quiet Stoic",
+      "fr": "Quiet Stoic",
+      "it": "Quiet Stoic",
+      "de": "Quiet Stoic",
+      "ar": "Quiet Stoic",
+      "tr": "Quiet Stoic"
+    },
+    "short_hook_i18n": {
+      "ru": "Мало слов, железная выдержка и внутренняя сила в трудные моменты.",
+      "en": "Few words, steel composure, and calm backbone when life gets hard.",
+      "es": "Few words, steel composure, and calm backbone when life gets hard.",
+      "pt": "Few words, steel composure, and calm backbone when life gets hard.",
+      "fr": "Few words, steel composure, and calm backbone when life gets hard.",
+      "it": "Few words, steel composure, and calm backbone when life gets hard.",
+      "de": "Few words, steel composure, and calm backbone when life gets hard.",
+      "ar": "Few words, steel composure, and calm backbone when life gets hard.",
+      "tr": "Few words, steel composure, and calm backbone when life gets hard."
+    },
+    "why_fits_i18n": {
+      "ru": "Не пугается трудностей и держит удар, когда другие паникуют.",
+      "en": "Unshakeable composure brings deep reassurance during real crises.",
+      "es": "Unshakeable composure brings deep reassurance during real crises.",
+      "pt": "Unshakeable composure brings deep reassurance during real crises.",
+      "fr": "Unshakeable composure brings deep reassurance during real crises.",
+      "it": "Unshakeable composure brings deep reassurance during real crises.",
+      "de": "Unshakeable composure brings deep reassurance during real crises.",
+      "ar": "Unshakeable composure brings deep reassurance during real crises.",
+      "tr": "Unshakeable composure brings deep reassurance during real crises."
+    },
+    "why_not_i18n": {
+      "ru": "Скупость на проявление чувств заставляет гадать, нужен ли ты вообще рядом.",
+      "en": "Sparse emotional expression can leave you guessing where you stand.",
+      "es": "Sparse emotional expression can leave you guessing where you stand.",
+      "pt": "Sparse emotional expression can leave you guessing where you stand.",
+      "fr": "Sparse emotional expression can leave you guessing where you stand.",
+      "it": "Sparse emotional expression can leave you guessing where you stand.",
+      "de": "Sparse emotional expression can leave you guessing where you stand.",
+      "ar": "Sparse emotional expression can leave you guessing where you stand.",
+      "tr": "Sparse emotional expression can leave you guessing where you stand."
+    },
+    "weights": {
+      "spark_bias": 0.28,
+      "elements": {
+        "earth": 0.85,
+        "water": 0.55
+      },
+      "modalities": {
+        "fixed": 0.85,
+        "cardinal": 0.5
+      },
+      "planet_signs": {
+        "Saturn": {
+          "Cap": 0.9,
+          "Sco": 0.8,
+          "Aqu": 0.75
+        },
+        "Moon": {
+          "Cap": 0.85,
+          "Sco": 0.7
+        }
+      },
+      "houses": {
+        "10": 0.8,
+        "8": 0.75,
+        "7": 0.7
+      },
+      "penalty_elements": {
+        "air": 0.4
+      }
+    }
+  },
+  {
+    "id": "competitive_equal",
+    "subgroup": "intensity",
+    "icon_key": "swords",
+    "name_i18n": {
+      "ru": "Равный соперник-союзник",
+      "en": "Driven Equal",
+      "es": "Driven Equal",
+      "pt": "Driven Equal",
+      "fr": "Driven Equal",
+      "it": "Driven Equal",
+      "de": "Driven Equal",
+      "ar": "Driven Equal",
+      "tr": "Driven Equal"
+    },
+    "short_hook_i18n": {
+      "ru": "Держит в тонусе, уважает только честность и силу, не терпит фальши.",
+      "en": "Keeps you sharp, respects honest backbone, and rejects fake games.",
+      "es": "Keeps you sharp, respects honest backbone, and rejects fake games.",
+      "pt": "Keeps you sharp, respects honest backbone, and rejects fake games.",
+      "fr": "Keeps you sharp, respects honest backbone, and rejects fake games.",
+      "it": "Keeps you sharp, respects honest backbone, and rejects fake games.",
+      "de": "Keeps you sharp, respects honest backbone, and rejects fake games.",
+      "ar": "Keeps you sharp, respects honest backbone, and rejects fake games.",
+      "tr": "Keeps you sharp, respects honest backbone, and rejects fake games."
+    },
+    "why_fits_i18n": {
+      "ru": "Спортивный азарт и прямота не дают паре превратиться в болото.",
+      "en": "Mutual respect and straight talk keep energy sharp and authentic.",
+      "es": "Mutual respect and straight talk keep energy sharp and authentic.",
+      "pt": "Mutual respect and straight talk keep energy sharp and authentic.",
+      "fr": "Mutual respect and straight talk keep energy sharp and authentic.",
+      "it": "Mutual respect and straight talk keep energy sharp and authentic.",
+      "de": "Mutual respect and straight talk keep energy sharp and authentic.",
+      "ar": "Mutual respect and straight talk keep energy sharp and authentic.",
+      "tr": "Mutual respect and straight talk keep energy sharp and authentic."
+    },
+    "why_not_i18n": {
+      "ru": "Если каждый спор становится битвой за победу, исчезает чувство тыла.",
+      "en": "Turning disagreements into contests erodes the safety of a shared team.",
+      "es": "Turning disagreements into contests erodes the safety of a shared team.",
+      "pt": "Turning disagreements into contests erodes the safety of a shared team.",
+      "fr": "Turning disagreements into contests erodes the safety of a shared team.",
+      "it": "Turning disagreements into contests erodes the safety of a shared team.",
+      "de": "Turning disagreements into contests erodes the safety of a shared team.",
+      "ar": "Turning disagreements into contests erodes the safety of a shared team.",
+      "tr": "Turning disagreements into contests erodes the safety of a shared team."
+    },
+    "weights": {
+      "spark_bias": 0.72,
+      "elements": {
+        "fire": 0.85,
+        "earth": 0.55
+      },
+      "modalities": {
+        "cardinal": 0.9,
+        "fixed": 0.55
+      },
+      "planet_signs": {
+        "Mars": {
+          "Ari": 0.95,
+          "Cap": 0.8,
+          "Leo": 0.75
+        },
+        "Sun": {
+          "Ari": 0.85,
+          "Sco": 0.7
+        }
+      },
+      "houses": {
+        "1": 0.85,
+        "7": 0.75,
+        "10": 0.7
+      },
+      "penalty_elements": {
+        "water": 0.35
+      }
+    }
+  },
+  {
+    "id": "mysterious_solitary",
+    "subgroup": "intensity",
+    "icon_key": "moon",
+    "name_i18n": {
+      "ru": "Загадочный интроверт",
+      "en": "Private Enigmatic Soul",
+      "es": "Private Enigmatic Soul",
+      "pt": "Private Enigmatic Soul",
+      "fr": "Private Enigmatic Soul",
+      "it": "Private Enigmatic Soul",
+      "de": "Private Enigmatic Soul",
+      "ar": "Private Enigmatic Soul",
+      "tr": "Private Enigmatic Soul"
+    },
+    "short_hook_i18n": {
+      "ru": "Открывается медленно и только своим — но доверяет глубоко и надолго.",
+      "en": "Opens slowly to a trusted few, offering rare quiet devotion.",
+      "es": "Opens slowly to a trusted few, offering rare quiet devotion.",
+      "pt": "Opens slowly to a trusted few, offering rare quiet devotion.",
+      "fr": "Opens slowly to a trusted few, offering rare quiet devotion.",
+      "it": "Opens slowly to a trusted few, offering rare quiet devotion.",
+      "de": "Opens slowly to a trusted few, offering rare quiet devotion.",
+      "ar": "Opens slowly to a trusted few, offering rare quiet devotion.",
+      "tr": "Opens slowly to a trusted few, offering rare quiet devotion."
+    },
+    "why_fits_i18n": {
+      "ru": "Уважение к уединению и глубокая внутренняя жизнь создают тихое притяжение.",
+      "en": "Rich inner life and selective trust create quiet, lasting intrigue.",
+      "es": "Rich inner life and selective trust create quiet, lasting intrigue.",
+      "pt": "Rich inner life and selective trust create quiet, lasting intrigue.",
+      "fr": "Rich inner life and selective trust create quiet, lasting intrigue.",
+      "it": "Rich inner life and selective trust create quiet, lasting intrigue.",
+      "de": "Rich inner life and selective trust create quiet, lasting intrigue.",
+      "ar": "Rich inner life and selective trust create quiet, lasting intrigue.",
+      "tr": "Rich inner life and selective trust create quiet, lasting intrigue."
+    },
+    "why_not_i18n": {
+      "ru": "Длительные уходы в тишину могут восприниматься как отвержение и холод.",
+      "en": "Long silent withdrawals can easily trigger abandonment worries.",
+      "es": "Long silent withdrawals can easily trigger abandonment worries.",
+      "pt": "Long silent withdrawals can easily trigger abandonment worries.",
+      "fr": "Long silent withdrawals can easily trigger abandonment worries.",
+      "it": "Long silent withdrawals can easily trigger abandonment worries.",
+      "de": "Long silent withdrawals can easily trigger abandonment worries.",
+      "ar": "Long silent withdrawals can easily trigger abandonment worries.",
+      "tr": "Long silent withdrawals can easily trigger abandonment worries."
+    },
+    "weights": {
+      "spark_bias": 0.68,
+      "elements": {
+        "water": 0.85,
+        "earth": 0.5
+      },
+      "modalities": {
+        "fixed": 0.8,
+        "mutable": 0.6
+      },
+      "planet_signs": {
+        "Moon": {
+          "Sco": 0.85,
+          "Cap": 0.75,
+          "Pis": 0.75
+        },
+        "Venus": {
+          "Sco": 0.85,
+          "Cap": 0.75
+        }
+      },
+      "houses": {
+        "8": 0.85,
+        "12": 0.85,
+        "4": 0.6
+      },
+      "penalty_elements": {
+        "fire": 0.4
+      }
+    }
+  }
+]

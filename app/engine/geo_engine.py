@@ -761,40 +761,40 @@ class GeoAstroEngine:
         
         lines = {}
 
-        # Углы (Whole Sign автоматически при |birth_lat| >= 60°)
-        if include_paths:
+        # Углы (Whole Sign автоматически при |birth_lat| >= 60°) — считаем ВСЕГДА, даже при include_paths=False
+        # (иначе check_local_space_point пропускал MC/IC и ASC/DSC при клике по карте!)
+        try:
+            hs_cfg = determine_house_system(
+                latitude=float(inp.lat),
+                preferred_system=getattr(inp, "house_system", "P") or "P",
+            )
+            h_byte = hs_cfg.house_system_code.encode("ascii")
             try:
-                hs_cfg = determine_house_system(
-                    latitude=float(inp.lat),
-                    preferred_system=getattr(inp, "house_system", "P") or "P",
-                )
-                h_byte = hs_cfg.house_system_code.encode("ascii")
-                try:
-                    cusps, ascmc = swe.houses(jd, float(inp.lat), float(inp.lon), h_byte)
-                except Exception:
-                    cusps, ascmc = swe.houses(jd, float(inp.lat), float(inp.lon), b'W')
-                asc_deg, mc_deg = ascmc[0], ascmc[1]
-                ecl_res = swe.calc_ut(jd, swe.ECL_NUT, 0)
-                true_obliquity = ecl_res[0][1]
+                cusps, ascmc = swe.houses(jd, float(inp.lat), float(inp.lon), h_byte)
+            except Exception:
+                cusps, ascmc = swe.houses(jd, float(inp.lat), float(inp.lon), b'W')
+            asc_deg, mc_deg = ascmc[0], ascmc[1]
+            ecl_res = swe.calc_ut(jd, swe.ECL_NUT, 0)
+            true_obliquity = ecl_res[0][1]
 
-                angles_map = {'Ascendant': asc_deg, 'Medium_Coeli': mc_deg}
-                for name, lon_deg in angles_map.items():
-                    t_res = swe.cotrans((lon_deg, 0.0, 1.0), -true_obliquity)
-                    ra, dec = t_res[0], t_res[1]
-                    
-                    res_az = swe.azalt(jd, swe.EQU2HOR, observer_coords, 0.0, 0.0, (ra, dec, 1.0))
-                    az_north = (res_az[0] + 180.0) % 360.0
+            angles_map = {'Ascendant': asc_deg, 'Medium_Coeli': mc_deg}
+            for name, lon_deg in angles_map.items():
+                t_res = swe.cotrans((lon_deg, 0.0, 1.0), -true_obliquity)
+                ra, dec = t_res[0], t_res[1]
 
-                    forward = generate_geodesic_path(inp.lat, inp.lon, az_north, 20000)
-                    reverse = generate_geodesic_path(inp.lat, inp.lon, (az_north + 180) % 360, 20000)
+                res_az = swe.azalt(jd, swe.EQU2HOR, observer_coords, 0.0, 0.0, (ra, dec, 1.0))
+                az_north = (res_az[0] + 180.0) % 360.0
 
-                    lines[name] = {
-                        "azimuth": round(az_north, 4),
-                        "group": self._classify_ls_group(name),
-                        "forward_paths": forward,
-                        "reverse_paths": reverse,
-                    }
-            except Exception as e: print(f"❌ Error Angles: {e}")
+                angle_entry: Dict[str, Any] = {
+                    "azimuth": round(az_north, 4) % 360.0,
+                    "group": self._classify_ls_group(name),
+                }
+                if include_paths:
+                    angle_entry["forward_paths"] = generate_geodesic_path(inp.lat, inp.lon, az_north, 20000)
+                    angle_entry["reverse_paths"] = generate_geodesic_path(inp.lat, inp.lon, (az_north + 180.0) % 360.0, 20000)
+                lines[name] = angle_entry
+        except Exception as e:
+            print(f"❌ Error Angles: {e}")
 
         # Планеты
         for p_name, p_id in SWISSEPH_OBJECTS.items():
@@ -1973,54 +1973,189 @@ class GeoAstroEngine:
             "parans_count": parans_count,
         }
 
+    @staticmethod
+    def _circular_angle_diff(a: float, b: float) -> float:
+        return abs(((float(a) - float(b) + 540.0) % 360.0) - 180.0)
+
+    @staticmethod
+    def _norm_azimuth(az: float) -> float:
+        return round(float(az) % 360.0, 2) % 360.0
+
+    @staticmethod
+    def _compass_dir_code(az: float) -> str:
+        dirs = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+        idx = int(((float(az) % 360.0) + 22.5) // 45.0) % 8
+        return dirs[idx]
+
+    @staticmethod
+    def _reverse_display_key(planet: str) -> Optional[str]:
+        if planet == "Medium_Coeli":
+            return "Imum_Coeli"
+        if planet == "Ascendant":
+            return "Descendant"
+        if planet in ("True_North_Lunar_Node", "North_Node", "Node", "Mean_Node"):
+            return "South_Node"
+        return None
+
+    def get_romantic_local_space_azimuths(
+        self,
+        inp: BirthInput,
+        *,
+        ruler_7_planet: Optional[str] = None,
+        include_angles: bool = True,
+        companion_orb_deg: float = 4.0,
+    ) -> List[Dict[str, Any]]:
+        """
+        Лёгкий внутренний хелпер для скоринга partner:
+        возвращает 3 опорных направления (Venus, Juno/DSC, Jupiter) с азимутом,
+        стороной света и флагом intensity_companion (Pluto/Saturn/Uranus в ±4°).
+        """
+        ls_data = self.get_local_space_lines(inp, include_paths=False)
+        intensity_planets = ("Pluto", "Saturn", "Uranus")
+
+        def _find_companions(target_az: float, exclude: Set[str]) -> List[Dict[str, Any]]:
+            comps: List[Dict[str, Any]] = []
+            for p_name in intensity_planets:
+                if p_name in exclude or p_name not in ls_data:
+                    continue
+                p_az = float(ls_data[p_name]["azimuth"]) % 360.0
+                d_fwd = self._circular_angle_diff(target_az, p_az)
+                d_rev = self._circular_angle_diff(target_az, (p_az + 180.0) % 360.0)
+                if d_fwd <= companion_orb_deg:
+                    comps.append({"planet": p_name, "azimuth_deg": self._norm_azimuth(p_az), "delta_deg": round(d_fwd, 1), "is_reverse": False})
+                elif d_rev <= companion_orb_deg:
+                    comps.append({"planet": p_name, "azimuth_deg": self._norm_azimuth(p_az + 180.0), "delta_deg": round(d_rev, 1), "is_reverse": True})
+            comps.sort(key=lambda x: x["delta_deg"])
+            return comps
+
+        sectors: List[Dict[str, Any]] = []
+        # 1. Venus (лёгкий контакт, симпатия)
+        if "Venus" in ls_data:
+            az = self._norm_azimuth(ls_data["Venus"]["azimuth"])
+            comps = _find_companions(az, {"Venus"})
+            sectors.append({
+                "key": "venus",
+                "planet": "Venus",
+                "highlight_keys": ["venus"],
+                "azimuth_deg": round(az) % 360,
+                "azimuth_exact": az,
+                "compass_dir": self._compass_dir_code(az),
+                "is_reverse": False,
+                "intensity_companion": comps[0] if comps else None,
+            })
+
+        # 2. Juno / DSC (серьёзный союз, партнёрство)
+        if include_angles and "Ascendant" in ls_data:
+            dsc_az = self._norm_azimuth(float(ls_data["Ascendant"]["azimuth"]) + 180.0)
+            hl = ["dsc"]
+            if "Juno" in ls_data:
+                hl.append("juno")
+            if ruler_7_planet:
+                hl.append(ruler_7_planet.lower())
+            comps = _find_companions(dsc_az, {"Ascendant", "Descendant"})
+            sectors.append({
+                "key": "dsc",
+                "planet": "Descendant",
+                "secondary_planet": "Juno" if "Juno" in ls_data else None,
+                "secondary_azimuth_deg": (round(self._norm_azimuth(ls_data["Juno"]["azimuth"])) % 360) if "Juno" in ls_data else None,
+                "highlight_keys": hl,
+                "azimuth_deg": round(dsc_az) % 360,
+                "azimuth_exact": dsc_az,
+                "compass_dir": self._compass_dir_code(dsc_az),
+                "is_reverse": True,
+                "intensity_companion": comps[0] if comps else None,
+            })
+        elif "Juno" in ls_data:
+            az = self._norm_azimuth(ls_data["Juno"]["azimuth"])
+            comps = _find_companions(az, {"Juno"})
+            sectors.append({
+                "key": "juno",
+                "planet": "Juno",
+                "highlight_keys": ["juno"],
+                "azimuth_deg": round(az) % 360,
+                "azimuth_exact": az,
+                "compass_dir": self._compass_dir_code(az),
+                "is_reverse": False,
+                "intensity_companion": comps[0] if comps else None,
+            })
+
+        # 3. Jupiter (расширение круга, новые компании)
+        if "Jupiter" in ls_data:
+            az = self._norm_azimuth(ls_data["Jupiter"]["azimuth"])
+            comps = _find_companions(az, {"Jupiter"})
+            sectors.append({
+                "key": "jupiter",
+                "planet": "Jupiter",
+                "highlight_keys": ["jupiter"],
+                "azimuth_deg": round(az) % 360,
+                "azimuth_exact": az,
+                "compass_dir": self._compass_dir_code(az),
+                "is_reverse": False,
+                "intensity_companion": comps[0] if comps else None,
+            })
+
+        return sectors
+
     @measure_time
     def check_local_space_point(self, inp: BirthInput, target_lat: float, target_lon: float, target_name: str = "Target") -> Dict[str, Any]:
-        bearing_to_target = calculate_bearing(float(inp.lat), float(inp.lon), target_lat, target_lon)
+        bearing_to_target = self._norm_azimuth(calculate_bearing(float(inp.lat), float(inp.lon), target_lat, target_lon))
         ls_data = self.get_local_space_lines(inp, include_paths=False)
-        LS_ORB_DEGREES = 3.0 
+        LS_ORB_DEGREES = 3.5
         aspects = []
-        
+
         for planet, p_data in ls_data.items():
-            planet_az = p_data['azimuth']
+            planet_az = float(p_data["azimuth"]) % 360.0
             p_group = p_data.get("group") or self._classify_ls_group(planet)
-            
-            diff_fwd = abs(bearing_to_target - planet_az)
-            if diff_fwd > 180: diff_fwd = 360 - diff_fwd
-            
+
+            diff_fwd = self._circular_angle_diff(bearing_to_target, planet_az)
             planet_az_rev = (planet_az + 180.0) % 360.0
-            diff_rev = abs(bearing_to_target - planet_az_rev)
-            if diff_rev > 180: diff_rev = 360 - diff_rev
+            diff_rev = self._circular_angle_diff(bearing_to_target, planet_az_rev)
 
             if diff_fwd <= LS_ORB_DEGREES:
-                score = int(100 * (1 - diff_fwd/LS_ORB_DEGREES))
+                score = int(round(100 * (1 - diff_fwd / LS_ORB_DEGREES)))
                 aspects.append({
                     "planet": planet,
+                    "display_key": planet,
                     "type": "ls",
                     "angle": "local_space",
                     "direction": "direct",
-                    "azimuth": round(planet_az, 2),
+                    "is_reverse": False,
+                    "azimuth": self._norm_azimuth(planet_az),
                     "orb": round(diff_fwd, 2),
+                    "delta_deg": round(diff_fwd, 1),
                     "group": p_group,
-                    "score": score,
+                    "score": max(1, score),
                 })
             elif diff_rev <= LS_ORB_DEGREES:
-                score = int(100 * (1 - diff_rev/LS_ORB_DEGREES))
+                score = int(round(100 * (1 - diff_rev / LS_ORB_DEGREES)))
+                rev_key = self._reverse_display_key(planet) or planet
                 aspects.append({
                     "planet": planet,
+                    "display_key": rev_key,
                     "type": "ls",
                     "angle": "local_space",
                     "direction": "opposite",
-                    "azimuth": round(planet_az_rev, 2),
+                    "is_reverse": True,
+                    "azimuth": self._norm_azimuth(planet_az_rev),
                     "orb": round(diff_rev, 2),
+                    "delta_deg": round(diff_rev, 1),
                     "group": p_group,
-                    "score": score,
+                    "score": max(1, score),
                 })
-                
-        aspects.sort(key=lambda x: x['score'], reverse=True)
+
+        aspects.sort(key=lambda x: (x["orb"], -x["score"]))
         return {
-            "name": target_name, "center_lat": float(inp.lat), "center_lon": float(inp.lon),
-            "lat": target_lat, "lon": target_lon, "bearing": round(bearing_to_target, 2),
-            "aspects": aspects, "is_crossing": len(aspects) > 0, "algo_version": LS_ALGO_VERSION,
+            "name": target_name,
+            "center_lat": float(inp.lat),
+            "center_lon": float(inp.lon),
+            "lat": target_lat,
+            "lon": target_lon,
+            "bearing": self._norm_azimuth(bearing_to_target),
+            "bearing_rounded": int(round(bearing_to_target)) % 360,
+            "orb_used_deg": LS_ORB_DEGREES,
+            "aspects": aspects,
+            "is_crossing": len(aspects) > 0,
+            "algo_version": LS_ALGO_VERSION,
         }
     
     @measure_time
