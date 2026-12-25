@@ -2044,20 +2044,26 @@ class GeoAstroEngine:
                 "intensity_companion": comps[0] if comps else None,
             })
 
-        # 2. Juno / DSC (серьёзный союз, партнёрство)
+        # 2. DSC и Juno (серьёзный союз, партнёрство):
+        # объединяем только если круговая разница <= 10°, иначе отдаём двумя отдельными секторами.
+        has_juno = "Juno" in ls_data
+        juno_az = self._norm_azimuth(ls_data["Juno"]["azimuth"]) if has_juno else None
         if include_angles and "Ascendant" in ls_data:
             dsc_az = self._norm_azimuth(float(ls_data["Ascendant"]["azimuth"]) + 180.0)
+            dsc_juno_merged = bool(
+                has_juno and juno_az is not None and self._circular_angle_diff(dsc_az, juno_az) <= 10.0
+            )
             hl = ["dsc"]
-            if "Juno" in ls_data:
+            if dsc_juno_merged:
                 hl.append("juno")
             if ruler_7_planet:
                 hl.append(ruler_7_planet.lower())
             comps = _find_companions(dsc_az, {"Ascendant", "Descendant"})
             sectors.append({
-                "key": "dsc",
+                "key": "dsc" if dsc_juno_merged else "dsc_only",
                 "planet": "Descendant",
-                "secondary_planet": "Juno" if "Juno" in ls_data else None,
-                "secondary_azimuth_deg": (round(self._norm_azimuth(ls_data["Juno"]["azimuth"])) % 360) if "Juno" in ls_data else None,
+                "secondary_planet": "Juno" if dsc_juno_merged else None,
+                "secondary_azimuth_deg": (round(juno_az) % 360) if (dsc_juno_merged and juno_az is not None) else None,
                 "highlight_keys": hl,
                 "azimuth_deg": round(dsc_az) % 360,
                 "azimuth_exact": dsc_az,
@@ -2065,16 +2071,27 @@ class GeoAstroEngine:
                 "is_reverse": True,
                 "intensity_companion": comps[0] if comps else None,
             })
-        elif "Juno" in ls_data:
-            az = self._norm_azimuth(ls_data["Juno"]["azimuth"])
-            comps = _find_companions(az, {"Juno"})
+            if has_juno and juno_az is not None and not dsc_juno_merged:
+                j_comps = _find_companions(juno_az, {"Juno"})
+                sectors.append({
+                    "key": "juno",
+                    "planet": "Juno",
+                    "highlight_keys": ["juno"],
+                    "azimuth_deg": round(juno_az) % 360,
+                    "azimuth_exact": juno_az,
+                    "compass_dir": self._compass_dir_code(juno_az),
+                    "is_reverse": False,
+                    "intensity_companion": j_comps[0] if j_comps else None,
+                })
+        elif has_juno and juno_az is not None:
+            comps = _find_companions(juno_az, {"Juno"})
             sectors.append({
                 "key": "juno",
                 "planet": "Juno",
                 "highlight_keys": ["juno"],
-                "azimuth_deg": round(az) % 360,
-                "azimuth_exact": az,
-                "compass_dir": self._compass_dir_code(az),
+                "azimuth_deg": round(juno_az) % 360,
+                "azimuth_exact": juno_az,
+                "compass_dir": self._compass_dir_code(juno_az),
                 "is_reverse": False,
                 "intensity_companion": comps[0] if comps else None,
             })

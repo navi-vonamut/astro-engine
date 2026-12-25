@@ -67,18 +67,32 @@ _SECTOR_TEXT: Dict[str, Dict[str, Dict[str, str]]] = {
             "en": "A mature partnership axis: suited for interest clubs, shared projects, and settings built around long-term connection.",
         },
     },
-    "juno": {
+    "dsc_only": {
         "title": {
-            "ru": "Юнона — глубокий союз и брак",
-            "en": "Juno — deep bond & commitment",
-            "es": "Juno — vínculo profundo", "pt": "Juno — vínculo profundo",
-            "fr": "Junon — lien profond", "it": "Giunone — legame profondo",
-            "de": "Juno — tiefe Bindung", "ar": "جونو — الرابط العميق",
-            "tr": "Juno — derin bağ ve evlilik",
+            "ru": "DSC — линия партнёрства",
+            "en": "DSC — partnership line",
+            "es": "DSC — línea de pareja", "pt": "DSC — linha de parceria",
+            "fr": "DSC — ligne de partenariat", "it": "DSC — linea della coppia",
+            "de": "DSC — Partnerschaftslinie", "ar": "الهابط — خط الشراكة",
+            "tr": "DSC — ortaklık hattı",
         },
         "hint": {
-            "ru": "Сектор верности и серьёзного диалога (укажите время рождения, чтобы дополнительно рассчитать линию DSC и 7-й дом).",
-            "en": "A sector for loyal, committed dialogue (add your birth time to unlock the DSC line and 7th house ruler).",
+            "ru": "Угловая ось 7-го дома: пространства для встреч тет-а-тет, деловых и личных знакомств.",
+            "en": "The 7th house axis: ideal for one-on-one meetings, shared projects, and intentional partnerships.",
+        },
+    },
+    "juno": {
+        "title": {
+            "ru": "Юнона — линия глубокого союза и брака",
+            "en": "Juno — deep bond & marriage line",
+            "es": "Juno — vínculo profundo y matrimonio", "pt": "Juno — vínculo profundo e casamento",
+            "fr": "Junon — lien profond et mariage", "it": "Giunone — legame profondo e matrimonio",
+            "de": "Juno — tiefe Bindung & Ehe", "ar": "جونو — الرابط العميق والزواج",
+            "tr": "Juno — derin bağ ve evlilik hattı",
+        },
+        "hint": {
+            "ru": "Сектор верности, серьёзных намерений и долгого союза.",
+            "en": "A sector for loyalty, serious intentions, and long-term commitment.",
         },
     },
     "jupiter": {
@@ -377,8 +391,8 @@ def _extract_relationship_blockers(sig: Dict[str, Any], lang: str) -> List[Dict[
                 if is_ru
                 else "Give new connections two calm low-stakes meetings before judging, and show interest through one clear small step."
             ),
-            "tool_link": f"/{lang}/encyclopedia",
-            "tool_label": "Тесты аспектов" if is_ru else "Aspect Guide",
+            "tool_link": f"/{lang}/tests?aspect=venus_saturn_square",
+            "tool_label": "Тесты аспектов" if is_ru else "Aspect Tests",
         })
 
     # 2. Moon/Venus □/☍ Pluto -> hypercontrol & loyalty tests
@@ -400,7 +414,7 @@ def _extract_relationship_blockers(sig: Dict[str, Any], lang: str) -> List[Dict[
                 if is_ru
                 else "Swap silent tests for one direct request — state what reassures you instead of trying to mind-read."
             ),
-            "tool_link": f"/{lang}/simulator",
+            "tool_link": f"/{lang}/simulator?scenario=control_trust&source=partner",
             "tool_label": "Тренажёр конфликтов" if is_ru else "Conflict Simulator",
         })
 
@@ -423,7 +437,7 @@ def _extract_relationship_blockers(sig: Dict[str, Any], lang: str) -> List[Dict[
                 if is_ru
                 else "Negotiate personal recharge windows early so freedom lives inside the relationship rather than outside it."
             ),
-            "tool_link": f"/{lang}/simulator",
+            "tool_link": f"/{lang}/simulator?scenario=distance_autonomy&source=partner",
             "tool_label": "Тренажёр конфликтов" if is_ru else "Conflict Simulator",
         })
 
@@ -444,8 +458,8 @@ def _extract_relationship_blockers(sig: Dict[str, Any], lang: str) -> List[Dict[
                 if is_ru
                 else "Aim for two light, zero-expectation conversations in a new setting instead of evaluating lifetime fit on day one."
             ),
-            "tool_link": f"/{lang}/encyclopedia",
-            "tool_label": "Тесты аспектов" if is_ru else "Aspect Guide",
+            "tool_link": f"/{lang}/tests?planet=mars",
+            "tool_label": "Тесты аспектов" if is_ru else "Aspect Tests",
         })
 
     # Fallback if chart is super harmonious so UI always shows 2 concrete reflection points
