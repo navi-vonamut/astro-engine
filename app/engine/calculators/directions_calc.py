@@ -215,9 +215,14 @@ def _swe_sun_lon(jd_utc: float) -> float:
 
 def _jd_to_ymd(jd_utc: float) -> str:
     y, m, d, hour_f = swe.revjul(jd_utc)
-    # Handle rounding cleanly by aligning to nearest day if hour_f >= 23.99
-    base = datetime.datetime(int(y), int(m), int(d)) + datetime.timedelta(hours=float(hour_f))
-    return base.strftime("%Y-%m-%d")
+    # Handle rounding cleanly and always format 4-digit year (glibc strftime("%Y") omits leading zeros for y < 1000)
+    safe_y = max(1, min(9999, int(y)))
+    base = datetime.datetime(safe_y, int(m), int(d)) + datetime.timedelta(hours=float(hour_f))
+    return f"{base.year:04d}-{base.month:02d}-{base.day:02d}"
+
+
+def _parse_year(ymd: str) -> int:
+    return int(str(ymd).split("-", 1)[0])
 
 
 def get_natal_jd_utc(natal_inp: BirthInput) -> float:
@@ -720,7 +725,7 @@ def compute_sign_ingresses(
     across the 5-year timeline window [target_year - 1 .. target_year + 3],
     highlighting ingresses that fall in target_year.
     """
-    target_year = int(str(target_date)[:4])
+    target_year = _parse_year(str(target_date)[:10])
     jd_start = swe.julday(target_year - 1, 1, 1, 0.0)
     jd_end = swe.julday(target_year + 3, 12, 31, 23.9)
     age_lo = (jd_start - natal_jd_utc) / TROPICAL_YEAR
@@ -888,7 +893,7 @@ def find_nearest_sign_ingress(
             "to_sign": SIGNS_SHORT[k_next % 12],
             "exact_date": exact_date,
             "exact_month": exact_date[:7],
-            "year": int(exact_date[:4]),
+            "year": _parse_year(exact_date),
             "is_current_year": False,
             "age_years": exact_age,
         }
@@ -909,7 +914,7 @@ def scan_five_year_timeline(
     Ultra-fast (< 10ms) pure-math + SwissEph scan across 5 calendar years [target_year - 1 .. target_year + 3].
     Finds all exact 0.00-orb major aspects among 10 planets + 4 angles and builds yearly intensity bars.
     """
-    target_year = int(str(target_date)[:4])
+    target_year = _parse_year(str(target_date)[:10])
     years = list(range(target_year - 1, target_year + 4))
 
     jd_start = swe.julday(years[0], 1, 1, 0.0)
@@ -957,7 +962,7 @@ def scan_five_year_timeline(
                             continue
 
                         exact_date, exact_age = conv.date_for_arc(exact_arc)
-                        yr = int(exact_date[:4])
+                        yr = _parse_year(exact_date)
                         if yr < years[0] or yr > years[-1]:
                             continue
 
@@ -1066,7 +1071,7 @@ def compute_year_intensity_score(
 ) -> int:
     # Single canonical source of truth: exact match with the selected year's bar in yearly_peaks
     if yearly_peaks and target_date:
-        ty = int(str(target_date)[:4])
+        ty = _parse_year(str(target_date)[:10])
         for yp in yearly_peaks:
             if yp.get("year") == ty and yp.get("intensity") is not None:
                 return int(max(15, min(98, round(float(yp["intensity"])))))
