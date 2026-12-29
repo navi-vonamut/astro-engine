@@ -75,6 +75,7 @@ from app.engine.analyzers.house_linkage_parser import (
     HouseLink,
 )
 from app.engine.analyzers.planet_status import calculate_planet_status, calculate_planet_status_split
+from app.engine.analyzers.mineral_profile import build_chart_mineral_profile
 from app.engine.analyzers.houses_analyzer import analyze_houses
 from app.engine.calculators.content_calc import generate_content_events, generate_lunar_calendar, generate_sky_weather
 from app.engine.analyzers.synastry_scoring import calculate_synastry_indices
@@ -739,6 +740,7 @@ class KerykeionEngine:
                 "qualities": chart_dump.get("quality_distribution")
             }
         })
+        res["mineral_profile"] = build_chart_mineral_profile(res)
         
         return res
 

@@ -64,7 +64,7 @@ SIGN_RULERS: Dict[str, str] = {
     "sagittarius": "Jupiter", "sag": "Jupiter", "стрелец": "Jupiter",
     "capricorn": "Saturn", "cap": "Saturn", "козерог": "Saturn",
     "aquarius": "Uranus", "aqu": "Uranus", "водолей": "Uranus",
-    "pisces": "Neptune", "pis": ELEMENT_WATER, "рыбы": "Neptune",
+    "pisces": "Neptune", "pis": "Neptune", "рыбы": "Neptune",
 }
 
 # Базовые веса архетипической значимости и тяжести планет в 12 доме
